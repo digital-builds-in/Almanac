@@ -2,6 +2,8 @@
 
 A searchable collection of notable people and their stories.
 
+**Live site:** https://digital-builds-in.github.io/Almanac/
+
 ![Almanac home screen](screenshot.png)
 
 ## What's inside
