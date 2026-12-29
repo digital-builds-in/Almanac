@@ -76,8 +76,10 @@ input,textarea{font-size:16px!important}
 </head>
 <body><div class="site-shell">
 <nav class="topbar"><div class="brand"><div class="brand-mark">A.</div><div>ALMANAC<small>People who shaped our world</small></div></div><div class="top-note"><span class="live-dot"></span> A living collection of remarkable lives</div></nav>
+<main>
 <section class="hero"><div class="hero-content"><div class="eyebrow"><span>✳</span> The human story, indexed</div><h1>Every life leaves<br>a <em>legacy.</em></h1><p class="hero-copy">Explore the minds, makers and mavericks who changed how we live. One name can open an entire world.</p><div class="hero-actions"><button class="primary-btn" onclick="document.getElementById('explore').scrollIntoView({behavior:'smooth'})">Explore the almanac <span>↗</span></button><button class="secondary-btn" onclick="document.getElementById('search').focus();document.getElementById('explore').scrollIntoView({behavior:'smooth'})">Find a person</button></div></div><div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="art-card"><div class="art-index" id="artIndex">ALMANAC INDEX</div><h3>Greatness<br>is a story.</h3><p>Ideas, ambition, courage — the lives behind the world we know.</p><div class="art-foot">DISCOVER · LEARN · REMEMBER</div></div><div class="art-seal">A world<br>of stories<br>✳ since always</div></div></section>
-<section id="explore"><div class="section-head"><div><div class="section-kicker">The collection</div><h2>Meet the remarkable.</h2></div><p>From world-changing ideas to cultural icons, find a name and follow the story.</p></div><div class="explore"><div class="search-wrap"><span class="search-icon">⌕</span><div class="search-row"><input type="text" id="search" placeholder="Search a name — Marie Curie, Virat Kohli, Rihanna…" autocomplete="off" aria-label="Search notable people"></div><span style="color:#899286;font-size:.7rem">↵</span></div><ul class="categories" id="categories"></ul><div class="result-line"><p class="result-info" id="resultInfo"></p><span class="result-pill">CURATED PEOPLE</span></div><p class="empty-state hidden" id="emptyState"></p><main class="grid" id="grid"></main><div class="bottom-note"><div><strong>Curiosity has no category.</strong><br>Search for any notable person or explore the collection by field.</div><div><span class="footer-brand">ALMANAC</span><br>Profiles compiled from Wikipedia and Wikidata.</div></div></div></section>
+<section id="explore"><div class="section-head"><div><div class="section-kicker">The collection</div><h2>Meet the remarkable.</h2></div><p>From world-changing ideas to cultural icons, find a name and follow the story.</p></div><div class="explore"><div class="search-wrap"><span class="search-icon">⌕</span><div class="search-row"><input type="text" id="search" placeholder="Search a name — Marie Curie, Virat Kohli, Rihanna…" autocomplete="off" aria-label="Search notable people"></div><span style="color:#899286;font-size:.7rem">↵</span></div><ul class="categories" id="categories"></ul><div class="result-line"><p class="result-info" id="resultInfo"></p><span class="result-pill">CURATED PEOPLE</span></div><p class="empty-state hidden" id="emptyState"></p><div class="grid" id="grid"></div><div class="bottom-note"><div><strong>Curiosity has no category.</strong><br>Search for any notable person or explore the collection by field.</div><div><span class="footer-brand">ALMANAC</span><br>Profiles compiled from Wikipedia and Wikidata.</div></div></div></section>
+</main>
 </div><div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" id="modalBody" role="dialog" aria-modal="true"></div></div>
 <script>
 const PEOPLE = [
@@ -834,7 +836,7 @@ const claim=(c,p)=>{const a=(c[p]||[]).filter(x=>x.rank!=='deprecated'&&x.mainsn
 function openModal(name,category){
   const tok=++modalToken,title=WIKI_OVERRIDE[name]||name,id='reflection-'+tok,rk='almanac-reflection:'+name;
   lastFocus=document.activeElement;
-  modalBackdrop.classList.remove('hidden');document.body.style.overflow='hidden';
+  modalBackdrop.classList.remove('hidden');document.body.style.overflow='hidden';document.querySelector('.site-shell').inert=true;
   const sk='<p class="panel-copy skeleton">Loading this story…</p>';
   const panel=(i,ic,l,b,c)=>'<section class="profile-panel '+(c||'')+'" id="'+i+'"><div class="panel-label"><span class="panel-icon">'+ic+'</span><span class="pl">'+l+'</span></div><div class="pb">'+b+'</div></section>';
   modalBody.setAttribute('aria-labelledby','profileTitle');
@@ -922,7 +924,7 @@ async function load(name,title,category,tok){
   if(parts.length){$('story').innerHTML=parts.map(x=>'<details><summary>'+esc(x.t)+'</summary><div>'+para(x.b)+'</div></details>').join('');$('pStory').classList.remove('hidden')}
 }
 function closeModal(){
-  modalToken++;modalBackdrop.classList.add('hidden');modalBody.innerHTML='';document.body.style.overflow='';
+  modalToken++;modalBackdrop.classList.add('hidden');modalBody.innerHTML='';document.body.style.overflow='';document.querySelector('.site-shell').inert=false;
   if(lastFocus&&lastFocus.focus)lastFocus.focus();
 }
 
