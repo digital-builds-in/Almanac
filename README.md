@@ -12,6 +12,12 @@ A searchable collection of notable people and their stories.
 - Profile panels for each person
 - Profiles compiled from Wikipedia and Wikidata
 
+## Data and limitations
+
+- Profile text, photos and dates are loaded live from Wikipedia and Wikidata when a profile is opened. They are not copied into this repository or independently checked.
+- Each profile links to its source article. Check it before relying on a fact.
+- A network connection is needed to load profiles.
+
 ## Run locally
 
 ```bash
