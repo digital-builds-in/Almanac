@@ -25,3 +25,7 @@ python3 -m http.server 8080
 ```
 
 Then open <http://localhost:8080>. No build step.
+
+## Licence
+
+The code is under the [MIT License](LICENSE). Profile text and data from Wikipedia and Wikidata are not covered; see [NOTICE](NOTICE).
