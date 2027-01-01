@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F2NBbzS1WjgMevPjxgO75UN/T+YbNPWruxa6SBt/Ldw=' 'sha256-AXaX4BoWDK03GFq/D0Z2iqFEKuvH27QVqZaBDffK1s0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: https://upload.wikimedia.org; connect-src https://en.wikipedia.org https://www.wikidata.org; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F2NBbzS1WjgMevPjxgO75UN/T+YbNPWruxa6SBt/Ldw=' 'sha256-iv2ws1OO7Fd8/kMSQbxAbzpwYW3Oq01zCVs9m6Lmjyk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: https://upload.wikimedia.org; connect-src https://en.wikipedia.org https://www.wikidata.org https://query.wikidata.org; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f2eb">
@@ -57,7 +57,7 @@ h1,h2,.brand,.wordmark,.card-name,.modal-name{font-family:var(--serif);text-wrap
 .primary-btn,.secondary-btn,.retry-btn,.reflection-actions button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding:0 22px;border-radius:4px;font-weight:600;font-size:.9rem;text-decoration:none;border:1px solid var(--green);background:transparent;white-space:nowrap;transition:background .2s,color .2s}
 .primary-btn,.reflection-actions button{background:var(--green);color:var(--panel)}
 .primary-btn:hover,.reflection-actions button:hover{background:var(--green-hi)}
-.secondary-btn:hover,.retry-btn:hover{background:var(--lime)}
+.secondary-btn:hover,.retry-btn:hover{background:var(--lime);color:#17221e}
 
 .faces{padding:var(--s7) 0;border-top:1px solid var(--line);text-align:center}
 .faces h2,.section-head h2{font-size:clamp(34px,4.4vw,55px);line-height:1.1;font-weight:600}
@@ -231,6 +231,55 @@ h1,h2,.brand,.wordmark,.card-name,.modal-name{font-family:var(--serif);text-wrap
 @keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
 @keyframes fade{from{opacity:0}}
 @media(max-width:1100px){.f5,.f6{display:none}}
+/* ---------- history, journal and richer profiles ---------- */
+.history,.journal{padding:var(--s7) 0;border-top:1px solid var(--line)}
+section[id]{scroll-margin-top:var(--s4)}
+.muted,.panel-note{color:var(--muted)}
+.panel-note{font-size:.8rem;margin-bottom:var(--s3)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:var(--s1);gap:var(--s1);margin-bottom:var(--s4)}
+.seg button{min-height:44px;padding:0 var(--s4);border:0;border-radius:5px;background:transparent}
+.seg button[aria-pressed="true"]{background:var(--band);color:#fffdf8}
+.bars{display:grid;gap:var(--s1);max-height:377px;overflow:auto;margin-bottom:var(--s5)}
+.bar{display:grid;grid-template-columns:minmax(0,144px) minmax(0,1fr) 34px;align-items:center;gap:var(--s3);min-height:44px;padding:0 var(--s2);background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font-size:.86rem}
+.bar i{display:block;height:13px;border-radius:3px;background:var(--gold);transform-origin:left;animation:grow .55s cubic-bezier(.2,.8,.2,1)}
+.bar[aria-pressed="true"]{font-weight:700;color:var(--green)}
+.bar[aria-pressed="true"] i{background:var(--green)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+@keyframes grow{from{transform:scaleX(0)}}
+.group-people h3,.journal-grid h3{font:600 21px var(--serif);margin-bottom:var(--s3)}
+.people-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(233px,100%),1fr));gap:var(--s3);margin-bottom:var(--s4)}
+.people-list li{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);min-width:0}
+.people-list small{color:var(--muted)}
+.person-chip{min-height:44px;background:var(--panel);text-align:left;font-weight:600}
+.person-chip:hover{border-color:var(--green)}
+.journal-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.618fr);gap:var(--s6)}
+.note{border-top:1px solid var(--line);padding:var(--s3) 0}
+.note p{margin-top:var(--s2);white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch}
+.journal-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s3);margin-top:var(--s5)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.fav-btn{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;margin-top:var(--s3);padding:0 var(--s4);border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.fav-btn .doodle{width:21px;height:21px;color:var(--green);stroke-width:5}
+.fav-btn[aria-pressed="true"]{border-color:var(--green)}
+.fav-btn[aria-pressed="true"] .doodle{fill:var(--green)}
+.editorial-note{margin-top:var(--s4);font-size:.8rem;color:var(--muted)}
+.profile-panel.half{grid-column:span 13}
+.timeline{list-style:none;border-left:2px solid var(--gold);margin-left:var(--s2)}
+.timeline li{position:relative;display:grid;grid-template-columns:minmax(0,144px) minmax(0,1fr);gap:var(--s3);padding:var(--s2) 0 var(--s2) var(--s4);font-size:.9rem}
+.timeline li:before{content:'';position:absolute;left:-7px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--gold)}
+.timeline time{font-weight:700;color:var(--green)}
+.link-list{list-style:none;display:grid;gap:var(--s3)}
+.link-list strong{display:block;margin-bottom:var(--s2);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.reading{list-style:none}
+.reading a{display:inline-flex;align-items:center;min-height:44px;color:var(--green)}
+.more-text summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--green);font-size:.86rem;font-weight:600}
+.profile-panel h4{margin:var(--s4) 0 var(--s2);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gold-ink)}
+.orrery-fallback{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--s2);height:100%}
+.orrery-fallback p{width:100%;text-align:center}
+.orrery-fallback .work-chip{min-height:44px;background:var(--panel)}
+.result-info.loading:after{content:'';display:inline-block;width:13px;height:13px;margin-left:var(--s2);vertical-align:-2px;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+@media(max-width:760px){.journal-grid{grid-template-columns:minmax(0,1fr);gap:var(--s5)}.timeline li{grid-template-columns:minmax(0,1fr);gap:0}.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) 34px}}
+@media(max-width:640px){.topbar{flex-wrap:wrap}.topbar nav{width:calc(100% + 24px);justify-content:space-between;margin:var(--s1) -12px 0}}
+@media(min-width:1800px){html{font-size:118%}.site-shell{max-width:1597px}}
 @media(max-width:900px){.side{display:none}.hero-text{gap:var(--s4)}.today{grid-template-columns:auto minmax(0,1fr)}.today-actions{grid-column:1/-1}.f3,.f4,.f5{display:none}.hero-text{grid-template-columns:1fr}.profile-panel,.profile-panel.wide{grid-column:1/-1}}
 @media(max-width:640px){.f1{left:2%;top:4%}.f2{right:2%;top:4%}.orrery-open{width:46%}.search-panel{padding:var(--s4)}.search-wrap{padding:0 var(--s3)}.search-wrap input{font-size:16px}.f6{display:none}.mascot{width:64px}}
 @media(max-width:360px){.topbar nav{gap:0}.topbar nav a{padding:0 5px;font-size:.82rem}.brand{font-size:1.2rem;gap:7px}.brand .brand-mark{width:30px;height:30px}}
@@ -251,7 +300,7 @@ h1,h2,.brand,.wordmark,.card-name,.modal-name{font-family:var(--serif);text-wrap
 <a class="skip" href="#explore">Skip to the collection</a>
 <header class="topbar">
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">A</span>Almanac</a>
-  <nav aria-label="Sections"><a href="#faces">Faces</a><a href="#explore">Collection</a><button type="button" id="themeBtn" class="theme-btn" aria-pressed="false" aria-label="Dark mode"><span data-doodle="moon"></span><span data-doodle="sun"></span></button></nav>
+  <nav aria-label="Sections"><a href="#faces">Faces</a><a href="#explore">Collection</a><a href="#history">History</a><a href="#journal">Journal</a><button type="button" id="themeBtn" class="theme-btn" aria-pressed="false" aria-label="Dark mode"><span data-doodle="moon"></span><span data-doodle="sun"></span></button></nav>
 </header>
 <main id="top">
   <section class="hero" aria-labelledby="heroTitle">
@@ -261,6 +310,7 @@ h1,h2,.brand,.wordmark,.card-name,.modal-name{font-family:var(--serif);text-wrap
     <div class="float f1" data-doodle="Science"></div><div class="float f2" data-doodle="Music"></div><div class="float f3" data-doodle="Exploration &amp; Space"></div><div class="float f4" data-doodle="Literature"></div><div class="float f5" data-doodle="Art &amp; Design"></div><div class="float f6" data-doodle="star"></div>
     <div class="orrery">
       <canvas id="orrery" aria-hidden="true"></canvas>
+      <div class="orrery-fallback hidden" id="orreryFallback"><p>Browse by field</p></div>
       <p class="orrery-label" id="orreryLabel">Each point is a life.<br>Each ring is a field.</p>
       <button type="button" class="orrery-open hidden" id="orreryOpen"></button>
     </div>
@@ -275,7 +325,7 @@ h1,h2,.brand,.wordmark,.card-name,.modal-name{font-family:var(--serif);text-wrap
     <div class="mascot" aria-hidden="true"><svg viewBox="0 0 96 96"><path class="body" d="M48 24c-10-10-26-10-38-5v56c13-4 27-3 38 6 11-9 25-10 38-6V19c-12-5-28-5-38 5z"/><path class="spine" d="M48 24v57"/><g class="eyes"><circle cx="31" cy="44" r="4"/><circle cx="65" cy="44" r="4"/></g><path class="smile" d="M34 58c6 7 22 7 28 0"/></svg></div>
     <div class="today-text"><h2 id="todayTitle">Today&rsquo;s life</h2><p class="today-name" id="todayName"></p><p class="today-field" id="todayField"></p></div>
     <div class="today-actions"><button type="button" class="primary-btn" id="todayBtn">Read today&rsquo;s story</button><button type="button" class="secondary-btn" id="surpriseBtn">Surprise me</button></div>
-    <div class="met"><p id="metText"></p><progress id="metBar" value="0" max="834" aria-labelledby="metText"></progress></div>
+    <div class="met"><p id="metText"></p><progress id="metBar" value="0" max="1" aria-labelledby="metText"></progress></div>
   </section>
 
   <section class="faces" id="faces" aria-labelledby="facesTitle">
@@ -289,19 +339,37 @@ h1,h2,.brand,.wordmark,.card-name,.modal-name{font-family:var(--serif);text-wrap
     <div class="section-head"><h2 id="exploreTitle">The collection<span data-doodle="squiggle" data-box="0 20 64 24"></span></h2><p>Search for any name, or browse by field.</p></div>
     <div class="search-panel"><label for="search">Find a person</label><div class="search-wrap"><span data-doodle="search"></span><input type="search" id="search" placeholder="Type a name, like Marie Curie" autocomplete="off" maxlength="80" enterkeyhint="search"></div></div>
     <div class="categories" id="categories" role="group" aria-label="Fields"></div>
+    <noscript><p class="empty-state">Almanac needs JavaScript to show the collection.</p></noscript>
     <p class="result-info" id="resultInfo" aria-live="polite"></p>
     <p class="empty-state hidden" id="emptyState"></p>
     <div class="grid" id="grid"></div>
     <button type="button" class="secondary-btn more hidden" id="moreBtn">Show more names</button>
   </section>
+
+  <section class="history" id="history" aria-labelledby="historyTitle">
+    <div class="section-head"><h2 id="historyTitle">History and places</h2><p>See the collection across time and around the world.</p></div>
+    <button type="button" class="primary-btn" id="historyBtn">Load dates and birthplaces</button>
+    <p class="result-info" id="historyStatus" role="status"></p>
+    <div class="seg hidden" id="historyTabs" role="group" aria-label="View"><button type="button" data-view="era" aria-pressed="true">Timeline</button><button type="button" data-view="place" aria-pressed="false">Birthplaces</button></div>
+    <div id="exploreBody"></div>
+  </section>
+
+  <section class="journal" id="journal" aria-labelledby="journalTitle">
+    <div class="section-head"><h2 id="journalTitle">Your journal</h2><p>Kept in this browser on this device only. No account. Clearing site data erases it.</p></div>
+    <div class="journal-grid" id="journalBody"></div>
+    <div class="journal-actions"><button type="button" class="secondary-btn" id="exportBtn">Download a copy</button><button type="button" class="secondary-btn" id="clearBtn">Erase journal</button></div>
+  </section>
 </main>
-<footer class="footer"><span class="brand-mark" aria-hidden="true">A</span><p><strong>Curiosity has no category.</strong></p><p>Profiles and portraits are loaded from Wikipedia and Wikidata and are not independently checked.</p></footer>
+<footer class="footer"><span class="brand-mark" aria-hidden="true">A</span><p><strong>Curiosity has no category.</strong></p><p>Text and portraits come from Wikipedia and Wikimedia, facts from Wikidata. Nothing is independently verified. Each profile links to its sources and the portrait’s licence.</p></footer>
 </div>
 <div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" id="modalBody" role="dialog" aria-modal="true"></div></div>
 <script>
-const PEOPLE = [["Elon Musk","Business"],["Jeff Bezos","Business"],["Bernard Arnault","Business"],["Bill Gates","Business"],["Mark Zuckerberg","Business"],["Warren Buffett","Business"],["Larry Ellison","Business"],["Jack Ma","Business"],["Richard Branson","Business"],["Michael Bloomberg","Business"],["Rupert Murdoch","Business"],["Carlos Slim","Business"],["Mukesh Ambani","Business"],["Gautam Adani","Business"],["Howard Schultz","Business"],["Ray Dalio","Business"],["Indra Nooyi","Business"],["Sheryl Sandberg","Business"],["Henry Ford","Business"],["Andrew Carnegie","Business"],["John D. Rockefeller","Business"],["J.P. Morgan","Business","J. P. Morgan"],["Sam Walton","Business"],["Walt Disney","Business"],["Estée Lauder","Business"],["Coco Chanel","Business"],["Ingvar Kamprad","Business"],["Phil Knight","Business"],["Michael Dell","Business"],["Alice Walton","Business"],["Oprah Winfrey","Business"],["Melinda French Gates","Business"],["Tim Cook","Technology"],["Satya Nadella","Technology"],["Sundar Pichai","Technology"],["Jensen Huang","Technology"],["Sam Altman","Technology"],["Demis Hassabis","Technology"],["Reed Hastings","Technology"],["Jack Dorsey","Technology"],["Marc Andreessen","Technology"],["Peter Thiel","Technology"],["Linus Torvalds","Technology"],["Tim Berners-Lee","Technology"],["Steve Wozniak","Technology"],["Larry Page","Technology"],["Sergey Brin","Technology"],["Steve Jobs","Technology"],["Evan Spiegel","Technology"],["Daniel Ek","Technology"],["Brian Chesky","Technology"],["Palmer Luckey","Technology"],["Andrew Ng","Technology"],["Fei-Fei Li","Technology"],["Yann LeCun","Technology"],["Geoffrey Hinton","Technology"],["Ada Lovelace","Technology"],["Alan Turing","Technology"],["Grace Hopper","Technology"],["Steve Ballmer","Technology"],["Susan Kare","Technology"],["Tom Hanks","Film & TV"],["Meryl Streep","Film & TV"],["Leonardo DiCaprio","Film & TV"],["Denzel Washington","Film & TV"],["Robert De Niro","Film & TV"],["Al Pacino","Film & TV"],["Morgan Freeman","Film & TV"],["Brad Pitt","Film & TV"],["Angelina Jolie","Film & TV"],["Johnny Depp","Film & TV"],["Will Smith","Film & TV"],["Tom Cruise","Film & TV"],["Julia Roberts","Film & TV"],["Nicole Kidman","Film & TV"],["Scarlett Johansson","Film & TV"],["Natalie Portman","Film & TV"],["Emma Watson","Film & TV"],["Emma Stone","Film & TV"],["Jennifer Lawrence","Film & TV"],["Charlize Theron","Film & TV"],["Cate Blanchett","Film & TV"],["Anne Hathaway","Film & TV"],["Sandra Bullock","Film & TV"],["Reese Witherspoon","Film & TV"],["Hugh Jackman","Film & TV"],["Ryan Reynolds","Film & TV"],["Ryan Gosling","Film & TV"],["Chris Hemsworth","Film & TV"],["Robert Downey Jr.","Film & TV"],["Samuel L. Jackson","Film & TV"],["Keanu Reeves","Film & TV"],["Dwayne Johnson","Film & TV"],["Zendaya","Film & TV"],["Timothée Chalamet","Film & TV"],["Shah Rukh Khan","Film & TV"],["Audrey Hepburn","Film & TV"],["Marilyn Monroe","Film & TV"],["Charlie Chaplin","Film & TV"],["Marlon Brando","Film & TV"],["Amitabh Bachchan","Film & TV"],["Taylor Swift","Music"],["Beyoncé","Music"],["Rihanna","Music"],["Adele","Music"],["Ed Sheeran","Music"],["Drake","Music","Drake (musician)"],["Kanye West","Music"],["Jay-Z","Music"],["Eminem","Music"],["Kendrick Lamar","Music"],["Bruno Mars","Music"],["Justin Bieber","Music"],["Ariana Grande","Music"],["Billie Eilish","Music"],["The Weeknd","Music"],["Lady Gaga","Music"],["Katy Perry","Music"],["Shakira","Music"],["Michael Jackson","Music"],["Elvis Presley","Music"],["Freddie Mercury","Music"],["Bob Marley","Music"],["Bob Dylan","Music"],["Elton John","Music"],["Madonna","Music"],["Whitney Houston","Music"],["Mariah Carey","Music"],["Celine Dion","Music"],["Stevie Wonder","Music"],["Prince","Music","Prince (musician)"],["David Bowie","Music"],["Dolly Parton","Music"],["Paul McCartney","Music"],["John Lennon","Music"],["Mick Jagger","Music"],["Frank Sinatra","Music"],["Aretha Franklin","Music"],["Louis Armstrong","Music"],["Harry Styles","Music"],["Selena Gomez","Music"],["Michael Jordan","Sports"],["LeBron James","Sports"],["Cristiano Ronaldo","Sports"],["Lionel Messi","Sports"],["Serena Williams","Sports"],["Roger Federer","Sports"],["Rafael Nadal","Sports"],["Novak Djokovic","Sports"],["Usain Bolt","Sports"],["Muhammad Ali","Sports"],["Tiger Woods","Sports"],["Kobe Bryant","Sports"],["Tom Brady","Sports"],["Simone Biles","Sports"],["Michael Phelps","Sports"],["Neymar","Sports"],["Kylian Mbappé","Sports"],["Virat Kohli","Sports"],["Sachin Tendulkar","Sports"],["Babe Ruth","Sports"],["Pelé","Sports"],["Diego Maradona","Sports"],["Wayne Gretzky","Sports"],["Shaquille O'Neal","Sports"],["Magic Johnson","Sports"],["Larry Bird","Sports"],["Venus Williams","Sports"],["Maria Sharapova","Sports"],["David Beckham","Sports"],["Zinedine Zidane","Sports"],["Naomi Osaka","Sports"],["Coco Gauff","Sports"],["Stephen Curry","Sports"],["Kevin Durant","Sports"],["Jesse Owens","Sports"],["Jackie Robinson","Sports"],["Abraham Lincoln","Leaders & Politics"],["George Washington","Leaders & Politics"],["Winston Churchill","Leaders & Politics"],["Nelson Mandela","Leaders & Politics"],["Mahatma Gandhi","Leaders & Politics"],["Martin Luther King Jr.","Leaders & Politics"],["John F. Kennedy","Leaders & Politics"],["Franklin D. Roosevelt","Leaders & Politics"],["Theodore Roosevelt","Leaders & Politics"],["Thomas Jefferson","Leaders & Politics"],["Napoleon Bonaparte","Leaders & Politics"],["Julius Caesar","Leaders & Politics"],["Cleopatra","Leaders & Politics"],["Queen Elizabeth II","Leaders & Politics"],["Barack Obama","Leaders & Politics"],["Angela Merkel","Leaders & Politics"],["Margaret Thatcher","Leaders & Politics"],["Jawaharlal Nehru","Leaders & Politics"],["Indira Gandhi","Leaders & Politics"],["Kofi Annan","Leaders & Politics"],["Dalai Lama","Leaders & Politics","14th Dalai Lama"],["Otto von Bismarck","Leaders & Politics"],["Vladimir Lenin","Leaders & Politics"],["Mao Zedong","Leaders & Politics"],["Genghis Khan","Leaders & Politics"],["Alexander the Great","Leaders & Politics"],["Akbar the Great","Leaders & Politics","Akbar"],["Catherine the Great","Leaders & Politics"],["Simón Bolívar","Leaders & Politics"],["Benjamin Franklin","Leaders & Politics"],["Albert Einstein","Science"],["Isaac Newton","Science"],["Marie Curie","Science"],["Charles Darwin","Science"],["Nikola Tesla","Science"],["Thomas Edison","Science"],["Stephen Hawking","Science"],["Galileo Galilei","Science"],["Carl Sagan","Science"],["Neil deGrasse Tyson","Science"],["Katherine Johnson","Science"],["Rosalind Franklin","Science"],["Alexander Fleming","Science"],["Louis Pasteur","Science"],["Michael Faraday","Science"],["Richard Feynman","Science"],["Jane Goodall","Science"],["Sigmund Freud","Science"],["Charles Babbage","Science"],["James Watson","Science"],["Francis Crick","Science"],["Werner Heisenberg","Science"],["Niels Bohr","Science"],["Archimedes","Science"],["Aryabhata","Science"],["Leonardo da Vinci","History & Culture"],["Confucius","History & Culture"],["Aristotle","History & Culture"],["Plato","History & Culture"],["Socrates","History & Culture"],["Gautama Buddha","History & Culture"],["Jesus Christ","History & Culture","Jesus"],["Muhammad","History & Culture"],["Moses","History & Culture"],["Christopher Columbus","History & Culture"],["Joan of Arc","History & Culture"],["Marco Polo","History & Culture"],["Amelia Earhart","History & Culture"],["Neil Armstrong","History & Culture"],["Anne Frank","History & Culture"],["Rosa Parks","History & Culture"],["Susan B. Anthony","History & Culture"],["Frederick Douglass","History & Culture"],["Harriet Tubman","History & Culture"],["Ibn Battuta","History & Culture"],["Zheng He","History & Culture"],["Sun Tzu","History & Culture"],["Hammurabi","History & Culture"],["Nostradamus","History & Culture"],["Rumi","History & Culture"],["William Shakespeare","Literature"],["J.K. Rowling","Literature","J. K. Rowling"],["Stephen King","Literature"],["Agatha Christie","Literature"],["Ernest Hemingway","Literature"],["Jane Austen","Literature"],["Charles Dickens","Literature"],["Mark Twain","Literature"],["George Orwell","Literature"],["Toni Morrison","Literature"],["Gabriel García Márquez","Literature"],["Leo Tolstoy","Literature"],["Fyodor Dostoevsky","Literature"],["Maya Angelou","Literature"],["Virginia Woolf","Literature"],["F. Scott Fitzgerald","Literature"],["Harper Lee","Literature"],["J.R.R. Tolkien","Literature"],["Homer","Literature"],["Dante Alighieri","Literature"],["Victor Hugo","Literature"],["Franz Kafka","Literature"],["Emily Dickinson","Literature"],["Edgar Allan Poe","Literature"],["Rabindranath Tagore","Literature"],["Pablo Picasso","Art & Design"],["Vincent van Gogh","Art & Design"],["Michelangelo","Art & Design"],["Salvador Dalí","Art & Design"],["Frida Kahlo","Art & Design"],["Claude Monet","Art & Design"],["Andy Warhol","Art & Design"],["Banksy","Art & Design"],["Steven Spielberg","Film & TV"],["Christopher Nolan","Film & TV"],["Martin Scorsese","Film & TV"],["Quentin Tarantino","Film & TV"],["James Cameron","Film & TV"],["Giorgio Armani","Art & Design"],["Anna Wintour","Art & Design"],["Karl Lagerfeld","Art & Design"],["Yves Saint Laurent","Art & Design"],["Alfred Hitchcock","Film & TV"],["Rembrandt","Art & Design"],["Yayoi Kusama","Art & Design"],["Ratan Tata","Business"],["Azim Premji","Business"],["Li Ka-shing","Business"],["Pony Ma","Business"],["Masayoshi Son","Business"],["Akio Morita","Business"],["Soichiro Honda","Business"],["Charlie Munger","Business"],["George Soros","Business"],["Jamie Dimon","Business"],["Mary Barra","Business"],["Lee Iacocca","Business"],["Jack Welch","Business"],["Ralph Lauren","Business"],["Enzo Ferrari","Business"],["Levi Strauss","Business"],["Milton S. Hershey","Business"],["Ray Kroc","Business"],["Colonel Sanders","Business","Harland Sanders"],["Conrad Hilton","Business"],["J. Paul Getty","Business"],["Cornelius Vanderbilt","Business"],["Madam C. J. Walker","Business"],["Martha Stewart","Business"],["Arianna Huffington","Business"],["Susan Wojcicki","Business"],["Marissa Mayer","Business"],["Meg Whitman","Business"],["Sara Blakely","Business"],["Whitney Wolfe Herd","Business"],["Mark Cuban","Business"],["Dennis Ritchie","Technology"],["Ken Thompson","Technology"],["Guido van Rossum","Technology"],["James Gosling","Technology"],["Bjarne Stroustrup","Technology"],["Brendan Eich","Technology"],["Vint Cerf","Technology"],["Claude Shannon","Technology"],["John von Neumann","Technology"],["Douglas Engelbart","Technology"],["Ivan Sutherland","Technology"],["Alan Kay","Technology"],["Margaret Hamilton","Technology","Margaret Hamilton (software engineer)"],["Radia Perlman","Technology"],["Jimmy Wales","Technology"],["Pavel Durov","Technology"],["Vitalik Buterin","Technology"],["Ilya Sutskever","Technology"],["Dario Amodei","Technology"],["Mira Murati","Technology"],["Yoshua Bengio","Technology"],["Ian Goodfellow","Technology"],["Jeff Dean","Technology"],["Jony Ive","Technology"],["Tony Fadell","Technology"],["Gordon Moore","Technology"],["Robert Noyce","Technology"],["Andy Grove","Technology"],["Morris Chang","Technology"],["Lisa Su","Technology"],["Hedy Lamarr","Technology"],["Clint Eastwood","Film & TV"],["Jack Nicholson","Film & TV"],["Dustin Hoffman","Film & TV"],["Harrison Ford","Film & TV"],["Sean Connery","Film & TV"],["Anthony Hopkins","Film & TV"],["Ian McKellen","Film & TV"],["Judi Dench","Film & TV"],["Maggie Smith","Film & TV"],["Helen Mirren","Film & TV"],["Kate Winslet","Film & TV"],["Julianne Moore","Film & TV"],["Viola Davis","Film & TV"],["Halle Berry","Film & TV"],["Jodie Foster","Film & TV"],["Sigourney Weaver","Film & TV"],["Susan Sarandon","Film & TV"],["Michelle Yeoh","Film & TV"],["Lupita Nyong'o","Film & TV"],["Margot Robbie","Film & TV"],["Florence Pugh","Film & TV"],["Anya Taylor-Joy","Film & TV"],["Gal Gadot","Film & TV"],["Priyanka Chopra","Film & TV"],["Deepika Padukone","Film & TV"],["Aamir Khan","Film & TV"],["Salman Khan","Film & TV"],["Hrithik Roshan","Film & TV"],["Rajinikanth","Film & TV"],["Kamal Haasan","Film & TV"],["Jackie Chan","Film & TV"],["Bruce Lee","Film & TV"],["Toshiro Mifune","Film & TV"],["Akira Kurosawa","Film & TV"],["Hayao Miyazaki","Film & TV"],["Bong Joon-ho","Film & TV"],["Ang Lee","Film & TV"],["Guillermo del Toro","Film & TV"],["Pedro Almodóvar","Film & TV"],["Federico Fellini","Film & TV"],["Ingmar Bergman","Film & TV"],["Stanley Kubrick","Film & TV"],["Francis Ford Coppola","Film & TV"],["George Lucas","Film & TV"],["Ridley Scott","Film & TV"],["Peter Jackson","Film & TV"],["Greta Gerwig","Film & TV"],["Kathryn Bigelow","Film & TV"],["Satyajit Ray","Film & TV"],["Orson Welles","Film & TV"],["Robin Williams","Film & TV"],["Ellen DeGeneres","Film & TV"],["Trevor Noah","Film & TV"],["Dave Chappelle","Film & TV"],["Kevin Hart","Film & TV"],["Tina Fey","Film & TV"],["Walter Cronkite","Film & TV"],["David Attenborough","Film & TV"],["Bob Ross","Film & TV"],["Fred Rogers","Film & TV"],["Jim Henson","Film & TV"],["Stan Lee","Film & TV"],["Lata Mangeshkar","Music"],["Kishore Kumar","Music"],["Mohammed Rafi","Music"],["A. R. Rahman","Music"],["Asha Bhosle","Music"],["Arijit Singh","Music"],["Ravi Shankar","Music"],["Ludwig van Beethoven","Music"],["Wolfgang Amadeus Mozart","Music"],["Johann Sebastian Bach","Music"],["Frédéric Chopin","Music"],["Pyotr Ilyich Tchaikovsky","Music"],["Antonio Vivaldi","Music"],["Franz Schubert","Music"],["Claude Debussy","Music"],["Giuseppe Verdi","Music"],["Richard Wagner","Music"],["Johannes Brahms","Music"],["George Frideric Handel","Music"],["Igor Stravinsky","Music"],["Leonard Bernstein","Music"],["Yo-Yo Ma","Music"],["Luciano Pavarotti","Music"],["Andrea Bocelli","Music"],["Jimi Hendrix","Music"],["Kurt Cobain","Music"],["Jim Morrison","Music"],["Janis Joplin","Music"],["Eric Clapton","Music"],["Tupac Shakur","Music"],["The Notorious B.I.G.","Music"],["Snoop Dogg","Music"],["Dr. Dre","Music"],["Nicki Minaj","Music"],["Cardi B","Music"],["Dua Lipa","Music"],["Olivia Rodrigo","Music"],["Bad Bunny","Music"],["Johnny Cash","Music"],["Ray Charles","Music"],["Nina Simone","Music"],["Miles Davis","Music"],["John Coltrane","Music"],["Duke Ellington","Music"],["Ella Fitzgerald","Music"],["Billie Holiday","Music"],["Chuck Berry","Music"],["James Brown","Music"],["Marvin Gaye","Music"],["Diana Ross","Music"],["Tina Turner","Music"],["Cher","Music"],["Barbra Streisand","Music"],["Joni Mitchell","Music"],["Bruce Springsteen","Music"],["Neil Young","Music"],["Carl Lewis","Sports"],["Jackie Joyner-Kersee","Sports"],["Nadia Comăneci","Sports"],["Mary Kom","Sports"],["Sania Mirza","Sports"],["Saina Nehwal","Sports"],["P. V. Sindhu","Sports"],["Neeraj Chopra","Sports"],["MS Dhoni","Sports"],["Rohit Sharma","Sports"],["Kapil Dev","Sports"],["Don Bradman","Sports"],["Shane Warne","Sports"],["Brian Lara","Sports"],["Imran Khan","Sports"],["Wasim Akram","Sports"],["Ricky Ponting","Sports"],["Jasprit Bumrah","Sports"],["Lewis Hamilton","Sports"],["Michael Schumacher","Sports"],["Ayrton Senna","Sports"],["Max Verstappen","Sports"],["Valentino Rossi","Sports"],["Floyd Mayweather Jr.","Sports"],["Mike Tyson","Sports"],["Manny Pacquiao","Sports"],["Joe Frazier","Sports"],["Conor McGregor","Sports"],["Khabib Nurmagomedov","Sports"],["Lindsey Vonn","Sports"],["Mikaela Shiffrin","Sports"],["Tony Hawk","Sports"],["Eliud Kipchoge","Sports"],["Mo Farah","Sports"],["Johan Cruyff","Sports"],["Franz Beckenbauer","Sports"],["Ronaldinho","Sports"],["Ronaldo Nazário","Sports","Ronaldo (Brazilian footballer)"],["Zlatan Ibrahimović","Sports"],["Luka Modrić","Sports"],["Erling Haaland","Sports"],["Robert Lewandowski","Sports"],["Mohamed Salah","Sports"],["Sunil Chhetri","Sports"],["Megan Rapinoe","Sports"],["Mia Hamm","Sports"],["Marta","Sports","Marta (footballer)"],["Patrick Mahomes","Sports"],["Peyton Manning","Sports"],["Jerry Rice","Sports"],["Joe Montana","Sports"],["Lou Gehrig","Sports"],["Hank Aaron","Sports"],["Willie Mays","Sports"],["Derek Jeter","Sports"],["Shohei Ohtani","Sports"],["Jack Nicklaus","Sports"],["Arnold Palmer","Sports"],["Rory McIlroy","Sports"],["Andre Agassi","Sports"],["Pete Sampras","Sports"],["Steffi Graf","Sports"],["Martina Navratilova","Sports"],["Billie Jean King","Sports"],["Björn Borg","Sports"],["Rod Laver","Sports"],["Carlos Alcaraz","Sports"],["Jannik Sinner","Sports"],["Iga Świątek","Sports"],["A. P. J. Abdul Kalam","Leaders & Politics"],["Narendra Modi","Leaders & Politics"],["Subhas Chandra Bose","Leaders & Politics"],["B. R. Ambedkar","Leaders & Politics"],["Vallabhbhai Patel","Leaders & Politics"],["Lal Bahadur Shastri","Leaders & Politics"],["Atal Bihari Vajpayee","Leaders & Politics"],["Manmohan Singh","Leaders & Politics"],["Benazir Bhutto","Leaders & Politics"],["Muhammad Ali Jinnah","Leaders & Politics"],["Sheikh Mujibur Rahman","Leaders & Politics"],["Aung San Suu Kyi","Leaders & Politics"],["Ho Chi Minh","Leaders & Politics"],["Sun Yat-sen","Leaders & Politics"],["Deng Xiaoping","Leaders & Politics"],["Xi Jinping","Leaders & Politics"],["Mustafa Kemal Atatürk","Leaders & Politics"],["Joe Biden","Leaders & Politics"],["Donald Trump","Leaders & Politics"],["Bill Clinton","Leaders & Politics"],["Ronald Reagan","Leaders & Politics"],["George W. Bush","Leaders & Politics"],["Jimmy Carter","Leaders & Politics"],["Dwight D. Eisenhower","Leaders & Politics"],["Harry S. Truman","Leaders & Politics"],["Andrew Jackson","Leaders & Politics"],["Ulysses S. Grant","Leaders & Politics"],["Woodrow Wilson","Leaders & Politics"],["Hillary Clinton","Leaders & Politics"],["Michelle Obama","Leaders & Politics"],["Eleanor Roosevelt","Leaders & Politics"],["Kamala Harris","Leaders & Politics"],["Emmanuel Macron","Leaders & Politics"],["Charles de Gaulle","Leaders & Politics"],["Justin Trudeau","Leaders & Politics"],["Jacinda Ardern","Leaders & Politics"],["Mikhail Gorbachev","Leaders & Politics"],["Volodymyr Zelenskyy","Leaders & Politics"],["Vladimir Putin","Leaders & Politics"],["Fidel Castro","Leaders & Politics"],["Che Guevara","Leaders & Politics"],["Haile Selassie","Leaders & Politics"],["Kwame Nkrumah","Leaders & Politics"],["Patrice Lumumba","Leaders & Politics"],["Princess Diana","Leaders & Politics","Diana, Princess of Wales"],["King Charles III","Leaders & Politics"],["Rani Lakshmibai","Leaders & Politics","Lakshmibai, Rani of Jhansi"],["Tipu Sultan","Leaders & Politics"],["Shivaji","Leaders & Politics"],["Srinivasa Ramanujan","Science"],["C. V. Raman","Science"],["Homi J. Bhabha","Science"],["Jagadish Chandra Bose","Science"],["Satyendra Nath Bose","Science"],["Subrahmanyan Chandrasekhar","Science"],["Johannes Kepler","Science"],["Nicolaus Copernicus","Science"],["Edwin Hubble","Science"],["Emmy Noether","Science"],["Kurt Gödel","Science"],["Euclid","Science"],["Pythagoras","Science"],["Carl Friedrich Gauss","Science"],["Leonhard Euler","Science"],["Blaise Pascal","Science"],["Max Planck","Science"],["Erwin Schrödinger","Science"],["Paul Dirac","Science"],["Enrico Fermi","Science"],["Robert Oppenheimer","Science","J. Robert Oppenheimer"],["Lise Meitner","Science"],["Dmitri Mendeleev","Science"],["Antoine Lavoisier","Science"],["James Clerk Maxwell","Science"],["Guglielmo Marconi","Science"],["Alexander Graham Bell","Science"],["Orville Wright","Science"],["Wilbur Wright","Science"],["Rachel Carson","Science"],["Barbara McClintock","Science"],["Chien-Shiung Wu","Science"],["Dorothy Hodgkin","Science"],["Jennifer Doudna","Science"],["Katalin Karikó","Science"],["Peter Higgs","Science"],["Roger Penrose","Science"],["Kip Thorne","Science"],["Brian Cox","Science","Brian Cox (physicist)"],["Michio Kaku","Science"],["Richard Dawkins","Science"],["Linus Pauling","Science"],["Alfred Nobel","Science"],["Hypatia","Science"],["Maryam Mirzakhani","Science"],["Terence Tao","Science"],["John Nash","Science","John Forbes Nash Jr."],["Al-Khwarizmi","Science","Muhammad ibn Musa al-Khwarizmi"],["Johannes Gutenberg","History & Culture"],["Cyrus the Great","History & Culture"],["Ramesses II","History & Culture"],["Tutankhamun","History & Culture"],["Nefertiti","History & Culture"],["Hannibal","History & Culture"],["Charlemagne","History & Culture"],["Augustus","History & Culture"],["Pericles","History & Culture"],["Qin Shi Huang","History & Culture"],["Kublai Khan","History & Culture"],["Saladin","History & Culture"],["Ashoka","History & Culture"],["Sitting Bull","History & Culture"],["Geronimo","History & Culture"],["Pocahontas","History & Culture"],["Sacagawea","History & Culture"],["Anne Boleyn","History & Culture"],["Henry VIII","History & Culture"],["Elizabeth I","History & Culture"],["Queen Victoria","History & Culture"],["Peter the Great","History & Culture"],["Suleiman the Magnificent","History & Culture"],["Crazy Horse","History & Culture"],["Salman Rushdie","Literature"],["Arundhati Roy","Literature"],["R. K. Narayan","Literature"],["Premchand","Literature"],["Kalidasa","Literature"],["Haruki Murakami","Literature"],["Paulo Coelho","Literature"],["Chinua Achebe","Literature"],["Chimamanda Ngozi Adichie","Literature"],["Pablo Neruda","Literature"],["Jorge Luis Borges","Literature"],["Albert Camus","Literature"],["Oscar Wilde","Literature"],["Mary Shelley","Literature"],["Charlotte Brontë","Literature"],["Thomas Hardy","Literature"],["James Joyce","Literature"],["Robert Frost","Literature"],["Walt Whitman","Literature"],["Langston Hughes","Literature"],["John Steinbeck","Literature"],["Isaac Asimov","Literature"],["Ursula K. Le Guin","Literature"],["George R. R. Martin","Literature"],["Roald Dahl","Literature"],["Dr. Seuss","Literature"],["Hans Christian Andersen","Literature"],["C. S. Lewis","Literature"],["Miguel de Cervantes","Literature"],["Johann Wolfgang von Goethe","Literature"],["Anton Chekhov","Literature"],["Neil Gaiman","Literature"],["Kahlil Gibran","Literature"],["Raphael","Art & Design"],["Sandro Botticelli","Art & Design"],["Caravaggio","Art & Design"],["Johannes Vermeer","Art & Design"],["Francisco Goya","Art & Design"],["Édouard Manet","Art & Design"],["Paul Cézanne","Art & Design"],["Paul Gauguin","Art & Design"],["Henri Matisse","Art & Design"],["Gustav Klimt","Art & Design"],["Edvard Munch","Art & Design"],["Wassily Kandinsky","Art & Design"],["Piet Mondrian","Art & Design"],["Jackson Pollock","Art & Design"],["Georgia O'Keeffe","Art & Design"],["Jean-Michel Basquiat","Art & Design"],["Auguste Rodin","Art & Design"],["Alexander Calder","Art & Design"],["Ai Weiwei","Art & Design"],["M. F. Husain","Art & Design"],["Raja Ravi Varma","Art & Design"],["Amrita Sher-Gil","Art & Design"],["Frank Lloyd Wright","Art & Design"],["Le Corbusier","Art & Design"],["Zaha Hadid","Art & Design"],["Antoni Gaudí","Art & Design"],["I. M. Pei","Art & Design"],["Christian Dior","Art & Design"],["Vivienne Westwood","Art & Design"],["Alexander McQueen","Art & Design"],["Gianni Versace","Art & Design"],["Virgil Abloh","Art & Design"],["Hippocrates","Medicine & Health"],["Galen","Medicine & Health"],["Avicenna","Medicine & Health"],["Edward Jenner","Medicine & Health"],["Joseph Lister","Medicine & Health"],["Ignaz Semmelweis","Medicine & Health"],["Jonas Salk","Medicine & Health"],["Albert Sabin","Medicine & Health"],["Elizabeth Blackwell","Medicine & Health"],["Virginia Apgar","Medicine & Health"],["Christiaan Barnard","Medicine & Health"],["Anthony Fauci","Medicine & Health"],["Paul Ehrlich","Medicine & Health"],["Robert Koch","Medicine & Health"],["Santiago Ramón y Cajal","Medicine & Health"],["Sushruta","Medicine & Health"],["Henrietta Lacks","Medicine & Health"],["Frederick Banting","Medicine & Health"],["Florence Nightingale","Medicine & Health"],["Yuri Gagarin","Exploration & Space"],["Buzz Aldrin","Exploration & Space"],["Sally Ride","Exploration & Space"],["Valentina Tereshkova","Exploration & Space"],["Kalpana Chawla","Exploration & Space"],["Sunita Williams","Exploration & Space"],["John Glenn","Exploration & Space"],["Alan Shepard","Exploration & Space"],["Ferdinand Magellan","Exploration & Space"],["Vasco da Gama","Exploration & Space"],["James Cook","Exploration & Space"],["Roald Amundsen","Exploration & Space"],["Ernest Shackleton","Exploration & Space"],["Edmund Hillary","Exploration & Space"],["Tenzing Norgay","Exploration & Space"],["Leif Erikson","Exploration & Space"],["Jacques Cousteau","Exploration & Space"],["Robert Falcon Scott","Exploration & Space"],["Amerigo Vespucci","Exploration & Space"],["Rakesh Sharma","Exploration & Space"],["Chris Hadfield","Exploration & Space"],["Mae Jemison","Exploration & Space"],["Wernher von Braun","Exploration & Space"],["Konstantin Tsiolkovsky","Exploration & Space"],["Robert Goddard","Exploration & Space","Robert H. Goddard"],["Mother Teresa","Activism & Humanitarians"],["Malala Yousafzai","Activism & Humanitarians"],["Greta Thunberg","Activism & Humanitarians"],["Desmond Tutu","Activism & Humanitarians"],["Malcolm X","Activism & Humanitarians"],["César Chávez","Activism & Humanitarians"],["Emmeline Pankhurst","Activism & Humanitarians"],["Sojourner Truth","Activism & Humanitarians"],["Clara Barton","Activism & Humanitarians"],["Albert Schweitzer","Activism & Humanitarians"],["Wangari Maathai","Activism & Humanitarians"],["Kailash Satyarthi","Activism & Humanitarians"],["Elie Wiesel","Activism & Humanitarians"],["Oskar Schindler","Activism & Humanitarians"],["Raoul Wallenberg","Activism & Humanitarians"],["Gloria Steinem","Activism & Humanitarians"],["Angela Davis","Activism & Humanitarians"],["Bayard Rustin","Activism & Humanitarians"],["Ruby Bridges","Activism & Humanitarians"],["Helen Keller","Activism & Humanitarians"],["Muhammad Yunus","Activism & Humanitarians"],["Vandana Shiva","Activism & Humanitarians"],["Dorothy Day","Activism & Humanitarians"],["Immanuel Kant","Philosophy & Religion"],["Friedrich Nietzsche","Philosophy & Religion"],["René Descartes","Philosophy & Religion"],["Voltaire","Philosophy & Religion"],["Jean-Jacques Rousseau","Philosophy & Religion"],["John Locke","Philosophy & Religion"],["David Hume","Philosophy & Religion"],["Karl Marx","Philosophy & Religion"],["Adam Smith","Philosophy & Religion"],["Søren Kierkegaard","Philosophy & Religion"],["Jean-Paul Sartre","Philosophy & Religion"],["Simone de Beauvoir","Philosophy & Religion"],["Hannah Arendt","Philosophy & Religion"],["Thomas Aquinas","Philosophy & Religion"],["Augustine of Hippo","Philosophy & Religion"],["Martin Luther","Philosophy & Religion"],["Laozi","Philosophy & Religion"],["Zoroaster","Philosophy & Religion"],["Guru Nanak","Philosophy & Religion"],["Swami Vivekananda","Philosophy & Religion"],["Adi Shankara","Philosophy & Religion"],["Mahavira","Philosophy & Religion"],["Baruch Spinoza","Philosophy & Religion"],["Ludwig Wittgenstein","Philosophy & Religion"],["Bertrand Russell","Philosophy & Religion"],["Niccolò Machiavelli","Philosophy & Religion"],["Marcus Aurelius","Philosophy & Religion"],["Pope Francis","Philosophy & Religion"],["Francis of Assisi","Philosophy & Religion"],["Epicurus","Philosophy & Religion"]];
+const ALIASES = {"Mahatma Gandhi":["Mohandas Karamchand Gandhi","Bapu"],"Rabindranath Tagore":["Thakur","Gurudev"],"M. Visvesvaraya":["Visvesvaraya","Sir MV"],"Periyar":["E. V. Ramasamy"],"Ram Mohan Roy":["Raja Rammohun Roy"],"Al-Khwarizmi":["Khwarazmi"],"Bhāskara II":["Bhaskaracharya"],"Fibonacci":["Leonardo of Pisa"],"Laozi":["Lao Tzu"],"Carl Benz":["Karl Benz"],"Augustine of Hippo":["Saint Augustine"],"Mother Teresa":["Saint Teresa of Calcutta"],"Sofya Kovalevskaya":["Sonya Kovalevsky"],"Aryabhata":["Aryabhatta"]};
+const PEOPLE = [["Elon Musk","Business"],["Jeff Bezos","Business"],["Bernard Arnault","Business"],["Bill Gates","Business"],["Mark Zuckerberg","Business"],["Warren Buffett","Business"],["Larry Ellison","Business"],["Jack Ma","Business"],["Richard Branson","Business"],["Michael Bloomberg","Business"],["Rupert Murdoch","Business"],["Carlos Slim","Business"],["Mukesh Ambani","Business"],["Gautam Adani","Business"],["Howard Schultz","Business"],["Ray Dalio","Business"],["Indra Nooyi","Business"],["Sheryl Sandberg","Business"],["Henry Ford","Business"],["Andrew Carnegie","Business"],["John D. Rockefeller","Business"],["J.P. Morgan","Business","J. P. Morgan"],["Sam Walton","Business"],["Walt Disney","Business"],["Estée Lauder","Business"],["Coco Chanel","Business"],["Ingvar Kamprad","Business"],["Phil Knight","Business"],["Michael Dell","Business"],["Alice Walton","Business"],["Oprah Winfrey","Business"],["Melinda French Gates","Business"],["Tim Cook","Technology"],["Satya Nadella","Technology"],["Sundar Pichai","Technology"],["Jensen Huang","Technology"],["Sam Altman","Technology"],["Demis Hassabis","Technology"],["Reed Hastings","Technology"],["Jack Dorsey","Technology"],["Marc Andreessen","Technology"],["Peter Thiel","Technology"],["Linus Torvalds","Technology"],["Tim Berners-Lee","Technology"],["Steve Wozniak","Technology"],["Larry Page","Technology"],["Sergey Brin","Technology"],["Steve Jobs","Technology"],["Evan Spiegel","Technology"],["Daniel Ek","Technology"],["Brian Chesky","Technology"],["Palmer Luckey","Technology"],["Andrew Ng","Technology"],["Fei-Fei Li","Technology"],["Yann LeCun","Technology"],["Geoffrey Hinton","Technology"],["Ada Lovelace","Technology"],["Alan Turing","Technology"],["Grace Hopper","Technology"],["Steve Ballmer","Technology"],["Susan Kare","Technology"],["Tom Hanks","Film & TV"],["Meryl Streep","Film & TV"],["Leonardo DiCaprio","Film & TV"],["Denzel Washington","Film & TV"],["Robert De Niro","Film & TV"],["Al Pacino","Film & TV"],["Morgan Freeman","Film & TV"],["Brad Pitt","Film & TV"],["Angelina Jolie","Film & TV"],["Johnny Depp","Film & TV"],["Will Smith","Film & TV"],["Tom Cruise","Film & TV"],["Julia Roberts","Film & TV"],["Nicole Kidman","Film & TV"],["Scarlett Johansson","Film & TV"],["Natalie Portman","Film & TV"],["Emma Watson","Film & TV"],["Emma Stone","Film & TV"],["Jennifer Lawrence","Film & TV"],["Charlize Theron","Film & TV"],["Cate Blanchett","Film & TV"],["Anne Hathaway","Film & TV"],["Sandra Bullock","Film & TV"],["Reese Witherspoon","Film & TV"],["Hugh Jackman","Film & TV"],["Ryan Reynolds","Film & TV"],["Ryan Gosling","Film & TV"],["Chris Hemsworth","Film & TV"],["Robert Downey Jr.","Film & TV"],["Samuel L. Jackson","Film & TV"],["Keanu Reeves","Film & TV"],["Dwayne Johnson","Film & TV"],["Zendaya","Film & TV"],["Timothée Chalamet","Film & TV"],["Shah Rukh Khan","Film & TV"],["Audrey Hepburn","Film & TV"],["Marilyn Monroe","Film & TV"],["Charlie Chaplin","Film & TV"],["Marlon Brando","Film & TV"],["Amitabh Bachchan","Film & TV"],["Taylor Swift","Music"],["Beyoncé","Music"],["Rihanna","Music"],["Adele","Music"],["Ed Sheeran","Music"],["Drake","Music","Drake (musician)"],["Kanye West","Music"],["Jay-Z","Music"],["Eminem","Music"],["Kendrick Lamar","Music"],["Bruno Mars","Music"],["Justin Bieber","Music"],["Ariana Grande","Music"],["Billie Eilish","Music"],["The Weeknd","Music"],["Lady Gaga","Music"],["Katy Perry","Music"],["Shakira","Music"],["Michael Jackson","Music"],["Elvis Presley","Music"],["Freddie Mercury","Music"],["Bob Marley","Music"],["Bob Dylan","Music"],["Elton John","Music"],["Madonna","Music"],["Whitney Houston","Music"],["Mariah Carey","Music"],["Celine Dion","Music"],["Stevie Wonder","Music"],["Prince","Music","Prince (musician)"],["David Bowie","Music"],["Dolly Parton","Music"],["Paul McCartney","Music"],["John Lennon","Music"],["Mick Jagger","Music"],["Frank Sinatra","Music"],["Aretha Franklin","Music"],["Louis Armstrong","Music"],["Harry Styles","Music"],["Selena Gomez","Music"],["Michael Jordan","Sports"],["LeBron James","Sports"],["Cristiano Ronaldo","Sports"],["Lionel Messi","Sports"],["Serena Williams","Sports"],["Roger Federer","Sports"],["Rafael Nadal","Sports"],["Novak Djokovic","Sports"],["Usain Bolt","Sports"],["Muhammad Ali","Sports"],["Tiger Woods","Sports"],["Kobe Bryant","Sports"],["Tom Brady","Sports"],["Simone Biles","Sports"],["Michael Phelps","Sports"],["Neymar","Sports"],["Kylian Mbappé","Sports"],["Virat Kohli","Sports"],["Sachin Tendulkar","Sports"],["Babe Ruth","Sports"],["Pelé","Sports"],["Diego Maradona","Sports"],["Wayne Gretzky","Sports"],["Shaquille O'Neal","Sports"],["Magic Johnson","Sports"],["Larry Bird","Sports"],["Venus Williams","Sports"],["Maria Sharapova","Sports"],["David Beckham","Sports"],["Zinedine Zidane","Sports"],["Naomi Osaka","Sports"],["Coco Gauff","Sports"],["Stephen Curry","Sports"],["Kevin Durant","Sports"],["Jesse Owens","Sports"],["Jackie Robinson","Sports"],["Abraham Lincoln","Leaders & Politics"],["George Washington","Leaders & Politics"],["Winston Churchill","Leaders & Politics"],["Nelson Mandela","Leaders & Politics"],["Mahatma Gandhi","Leaders & Politics"],["Martin Luther King Jr.","Leaders & Politics"],["John F. Kennedy","Leaders & Politics"],["Franklin D. Roosevelt","Leaders & Politics"],["Theodore Roosevelt","Leaders & Politics"],["Thomas Jefferson","Leaders & Politics"],["Napoleon Bonaparte","Leaders & Politics"],["Julius Caesar","Leaders & Politics"],["Cleopatra","Leaders & Politics"],["Queen Elizabeth II","Leaders & Politics"],["Barack Obama","Leaders & Politics"],["Angela Merkel","Leaders & Politics"],["Margaret Thatcher","Leaders & Politics"],["Jawaharlal Nehru","Leaders & Politics"],["Indira Gandhi","Leaders & Politics"],["Kofi Annan","Leaders & Politics"],["Dalai Lama","Leaders & Politics","14th Dalai Lama"],["Otto von Bismarck","Leaders & Politics"],["Vladimir Lenin","Leaders & Politics"],["Mao Zedong","Leaders & Politics"],["Genghis Khan","Leaders & Politics"],["Alexander the Great","Leaders & Politics"],["Akbar the Great","Leaders & Politics","Akbar"],["Catherine the Great","Leaders & Politics"],["Simón Bolívar","Leaders & Politics"],["Benjamin Franklin","Leaders & Politics"],["Albert Einstein","Science"],["Isaac Newton","Science"],["Marie Curie","Science"],["Charles Darwin","Science"],["Nikola Tesla","Science"],["Thomas Edison","Science"],["Stephen Hawking","Science"],["Galileo Galilei","Science"],["Carl Sagan","Science"],["Neil deGrasse Tyson","Science"],["Katherine Johnson","Science"],["Rosalind Franklin","Science"],["Alexander Fleming","Science"],["Louis Pasteur","Science"],["Michael Faraday","Science"],["Richard Feynman","Science"],["Jane Goodall","Science"],["Sigmund Freud","Science"],["Charles Babbage","Science"],["James Watson","Science"],["Francis Crick","Science"],["Werner Heisenberg","Science"],["Niels Bohr","Science"],["Archimedes","Mathematics"],["Aryabhata","Mathematics"],["Leonardo da Vinci","History & Culture"],["Confucius","History & Culture"],["Aristotle","History & Culture"],["Plato","History & Culture"],["Socrates","History & Culture"],["Gautama Buddha","History & Culture"],["Jesus Christ","History & Culture","Jesus"],["Muhammad","History & Culture"],["Moses","History & Culture"],["Christopher Columbus","History & Culture"],["Joan of Arc","History & Culture"],["Marco Polo","History & Culture"],["Amelia Earhart","History & Culture"],["Neil Armstrong","History & Culture"],["Anne Frank","History & Culture"],["Rosa Parks","History & Culture"],["Susan B. Anthony","History & Culture"],["Frederick Douglass","History & Culture"],["Harriet Tubman","History & Culture"],["Ibn Battuta","History & Culture"],["Zheng He","History & Culture"],["Sun Tzu","History & Culture"],["Hammurabi","History & Culture"],["Nostradamus","History & Culture"],["Rumi","History & Culture"],["William Shakespeare","Literature"],["J.K. Rowling","Literature","J. K. Rowling"],["Stephen King","Literature"],["Agatha Christie","Literature"],["Ernest Hemingway","Literature"],["Jane Austen","Literature"],["Charles Dickens","Literature"],["Mark Twain","Literature"],["George Orwell","Literature"],["Toni Morrison","Literature"],["Gabriel García Márquez","Literature"],["Leo Tolstoy","Literature"],["Fyodor Dostoevsky","Literature"],["Maya Angelou","Literature"],["Virginia Woolf","Literature"],["F. Scott Fitzgerald","Literature"],["Harper Lee","Literature"],["J.R.R. Tolkien","Literature"],["Homer","Literature"],["Dante Alighieri","Literature"],["Victor Hugo","Literature"],["Franz Kafka","Literature"],["Emily Dickinson","Literature"],["Edgar Allan Poe","Literature"],["Rabindranath Tagore","Literature"],["Pablo Picasso","Art & Design"],["Vincent van Gogh","Art & Design"],["Michelangelo","Art & Design"],["Salvador Dalí","Art & Design"],["Frida Kahlo","Art & Design"],["Claude Monet","Art & Design"],["Andy Warhol","Art & Design"],["Banksy","Art & Design"],["Steven Spielberg","Film & TV"],["Christopher Nolan","Film & TV"],["Martin Scorsese","Film & TV"],["Quentin Tarantino","Film & TV"],["James Cameron","Film & TV"],["Giorgio Armani","Art & Design"],["Anna Wintour","Art & Design"],["Karl Lagerfeld","Art & Design"],["Yves Saint Laurent","Art & Design"],["Alfred Hitchcock","Film & TV"],["Rembrandt","Art & Design"],["Yayoi Kusama","Art & Design"],["Ratan Tata","Business"],["Azim Premji","Business"],["Li Ka-shing","Business"],["Pony Ma","Business"],["Masayoshi Son","Business"],["Akio Morita","Business"],["Soichiro Honda","Business"],["Charlie Munger","Business"],["George Soros","Business"],["Jamie Dimon","Business"],["Mary Barra","Business"],["Lee Iacocca","Business"],["Jack Welch","Business"],["Ralph Lauren","Business"],["Enzo Ferrari","Business"],["Levi Strauss","Business"],["Milton S. Hershey","Business"],["Ray Kroc","Business"],["Colonel Sanders","Business","Harland Sanders"],["Conrad Hilton","Business"],["J. Paul Getty","Business"],["Cornelius Vanderbilt","Business"],["Madam C. J. Walker","Business"],["Martha Stewart","Business"],["Arianna Huffington","Business"],["Susan Wojcicki","Business"],["Marissa Mayer","Business"],["Meg Whitman","Business"],["Sara Blakely","Business"],["Whitney Wolfe Herd","Business"],["Mark Cuban","Business"],["Dennis Ritchie","Technology"],["Ken Thompson","Technology"],["Guido van Rossum","Technology"],["James Gosling","Technology"],["Bjarne Stroustrup","Technology"],["Brendan Eich","Technology"],["Vint Cerf","Technology"],["Claude Shannon","Technology"],["John von Neumann","Technology"],["Douglas Engelbart","Technology"],["Ivan Sutherland","Technology"],["Alan Kay","Technology"],["Margaret Hamilton","Technology","Margaret Hamilton (software engineer)"],["Radia Perlman","Technology"],["Jimmy Wales","Technology"],["Pavel Durov","Technology"],["Vitalik Buterin","Technology"],["Ilya Sutskever","Technology"],["Dario Amodei","Technology"],["Mira Murati","Technology"],["Yoshua Bengio","Technology"],["Ian Goodfellow","Technology"],["Jeff Dean","Technology"],["Jony Ive","Technology"],["Tony Fadell","Technology"],["Gordon Moore","Technology"],["Robert Noyce","Technology"],["Andy Grove","Technology"],["Morris Chang","Technology"],["Lisa Su","Technology"],["Hedy Lamarr","Technology"],["Clint Eastwood","Film & TV"],["Jack Nicholson","Film & TV"],["Dustin Hoffman","Film & TV"],["Harrison Ford","Film & TV"],["Sean Connery","Film & TV"],["Anthony Hopkins","Film & TV"],["Ian McKellen","Film & TV"],["Judi Dench","Film & TV"],["Maggie Smith","Film & TV"],["Helen Mirren","Film & TV"],["Kate Winslet","Film & TV"],["Julianne Moore","Film & TV"],["Viola Davis","Film & TV"],["Halle Berry","Film & TV"],["Jodie Foster","Film & TV"],["Sigourney Weaver","Film & TV"],["Susan Sarandon","Film & TV"],["Michelle Yeoh","Film & TV"],["Lupita Nyong'o","Film & TV"],["Margot Robbie","Film & TV"],["Florence Pugh","Film & TV"],["Anya Taylor-Joy","Film & TV"],["Gal Gadot","Film & TV"],["Priyanka Chopra","Film & TV"],["Deepika Padukone","Film & TV"],["Aamir Khan","Film & TV"],["Salman Khan","Film & TV"],["Hrithik Roshan","Film & TV"],["Rajinikanth","Film & TV"],["Kamal Haasan","Film & TV"],["Jackie Chan","Film & TV"],["Bruce Lee","Film & TV"],["Toshiro Mifune","Film & TV"],["Akira Kurosawa","Film & TV"],["Hayao Miyazaki","Film & TV"],["Bong Joon-ho","Film & TV"],["Ang Lee","Film & TV"],["Guillermo del Toro","Film & TV"],["Pedro Almodóvar","Film & TV"],["Federico Fellini","Film & TV"],["Ingmar Bergman","Film & TV"],["Stanley Kubrick","Film & TV"],["Francis Ford Coppola","Film & TV"],["George Lucas","Film & TV"],["Ridley Scott","Film & TV"],["Peter Jackson","Film & TV"],["Greta Gerwig","Film & TV"],["Kathryn Bigelow","Film & TV"],["Satyajit Ray","Film & TV"],["Orson Welles","Film & TV"],["Robin Williams","Film & TV"],["Ellen DeGeneres","Film & TV"],["Trevor Noah","Film & TV"],["Dave Chappelle","Film & TV"],["Kevin Hart","Film & TV"],["Tina Fey","Film & TV"],["Walter Cronkite","Film & TV"],["David Attenborough","Film & TV"],["Bob Ross","Film & TV"],["Fred Rogers","Film & TV"],["Jim Henson","Film & TV"],["Stan Lee","Film & TV"],["Lata Mangeshkar","Music"],["Kishore Kumar","Music"],["Mohammed Rafi","Music"],["A. R. Rahman","Music"],["Asha Bhosle","Music"],["Arijit Singh","Music"],["Ravi Shankar","Music"],["Ludwig van Beethoven","Music"],["Wolfgang Amadeus Mozart","Music"],["Johann Sebastian Bach","Music"],["Frédéric Chopin","Music"],["Pyotr Ilyich Tchaikovsky","Music"],["Antonio Vivaldi","Music"],["Franz Schubert","Music"],["Claude Debussy","Music"],["Giuseppe Verdi","Music"],["Richard Wagner","Music"],["Johannes Brahms","Music"],["George Frideric Handel","Music"],["Igor Stravinsky","Music"],["Leonard Bernstein","Music"],["Yo-Yo Ma","Music"],["Luciano Pavarotti","Music"],["Andrea Bocelli","Music"],["Jimi Hendrix","Music"],["Kurt Cobain","Music"],["Jim Morrison","Music"],["Janis Joplin","Music"],["Eric Clapton","Music"],["Tupac Shakur","Music"],["The Notorious B.I.G.","Music"],["Snoop Dogg","Music"],["Dr. Dre","Music"],["Nicki Minaj","Music"],["Cardi B","Music"],["Dua Lipa","Music"],["Olivia Rodrigo","Music"],["Bad Bunny","Music"],["Johnny Cash","Music"],["Ray Charles","Music"],["Nina Simone","Music"],["Miles Davis","Music"],["John Coltrane","Music"],["Duke Ellington","Music"],["Ella Fitzgerald","Music"],["Billie Holiday","Music"],["Chuck Berry","Music"],["James Brown","Music"],["Marvin Gaye","Music"],["Diana Ross","Music"],["Tina Turner","Music"],["Cher","Music"],["Barbra Streisand","Music"],["Joni Mitchell","Music"],["Bruce Springsteen","Music"],["Neil Young","Music"],["Carl Lewis","Sports"],["Jackie Joyner-Kersee","Sports"],["Nadia Comăneci","Sports"],["Mary Kom","Sports"],["Sania Mirza","Sports"],["Saina Nehwal","Sports"],["P. V. Sindhu","Sports"],["Neeraj Chopra","Sports"],["MS Dhoni","Sports"],["Rohit Sharma","Sports"],["Kapil Dev","Sports"],["Don Bradman","Sports"],["Shane Warne","Sports"],["Brian Lara","Sports"],["Imran Khan","Sports"],["Wasim Akram","Sports"],["Ricky Ponting","Sports"],["Jasprit Bumrah","Sports"],["Lewis Hamilton","Sports"],["Michael Schumacher","Sports"],["Ayrton Senna","Sports"],["Max Verstappen","Sports"],["Valentino Rossi","Sports"],["Floyd Mayweather Jr.","Sports"],["Mike Tyson","Sports"],["Manny Pacquiao","Sports"],["Joe Frazier","Sports"],["Conor McGregor","Sports"],["Khabib Nurmagomedov","Sports"],["Lindsey Vonn","Sports"],["Mikaela Shiffrin","Sports"],["Tony Hawk","Sports"],["Eliud Kipchoge","Sports"],["Mo Farah","Sports"],["Johan Cruyff","Sports"],["Franz Beckenbauer","Sports"],["Ronaldinho","Sports"],["Ronaldo Nazário","Sports","Ronaldo (Brazilian footballer)"],["Zlatan Ibrahimović","Sports"],["Luka Modrić","Sports"],["Erling Haaland","Sports"],["Robert Lewandowski","Sports"],["Mohamed Salah","Sports"],["Sunil Chhetri","Sports"],["Megan Rapinoe","Sports"],["Mia Hamm","Sports"],["Marta","Sports","Marta (footballer)"],["Patrick Mahomes","Sports"],["Peyton Manning","Sports"],["Jerry Rice","Sports"],["Joe Montana","Sports"],["Lou Gehrig","Sports"],["Hank Aaron","Sports"],["Willie Mays","Sports"],["Derek Jeter","Sports"],["Shohei Ohtani","Sports"],["Jack Nicklaus","Sports"],["Arnold Palmer","Sports"],["Rory McIlroy","Sports"],["Andre Agassi","Sports"],["Pete Sampras","Sports"],["Steffi Graf","Sports"],["Martina Navratilova","Sports"],["Billie Jean King","Sports"],["Björn Borg","Sports"],["Rod Laver","Sports"],["Carlos Alcaraz","Sports"],["Jannik Sinner","Sports"],["Iga Świątek","Sports"],["A. P. J. Abdul Kalam","Leaders & Politics"],["Narendra Modi","Leaders & Politics"],["Subhas Chandra Bose","Leaders & Politics"],["B. R. Ambedkar","Leaders & Politics"],["Vallabhbhai Patel","Leaders & Politics"],["Lal Bahadur Shastri","Leaders & Politics"],["Atal Bihari Vajpayee","Leaders & Politics"],["Manmohan Singh","Leaders & Politics"],["Benazir Bhutto","Leaders & Politics"],["Muhammad Ali Jinnah","Leaders & Politics"],["Sheikh Mujibur Rahman","Leaders & Politics"],["Aung San Suu Kyi","Leaders & Politics"],["Ho Chi Minh","Leaders & Politics"],["Sun Yat-sen","Leaders & Politics"],["Deng Xiaoping","Leaders & Politics"],["Xi Jinping","Leaders & Politics"],["Mustafa Kemal Atatürk","Leaders & Politics"],["Joe Biden","Leaders & Politics"],["Donald Trump","Leaders & Politics"],["Bill Clinton","Leaders & Politics"],["Ronald Reagan","Leaders & Politics"],["George W. Bush","Leaders & Politics"],["Jimmy Carter","Leaders & Politics"],["Dwight D. Eisenhower","Leaders & Politics"],["Harry S. Truman","Leaders & Politics"],["Andrew Jackson","Leaders & Politics"],["Ulysses S. Grant","Leaders & Politics"],["Woodrow Wilson","Leaders & Politics"],["Hillary Clinton","Leaders & Politics"],["Michelle Obama","Leaders & Politics"],["Eleanor Roosevelt","Leaders & Politics"],["Kamala Harris","Leaders & Politics"],["Emmanuel Macron","Leaders & Politics"],["Charles de Gaulle","Leaders & Politics"],["Justin Trudeau","Leaders & Politics"],["Jacinda Ardern","Leaders & Politics"],["Mikhail Gorbachev","Leaders & Politics"],["Volodymyr Zelenskyy","Leaders & Politics"],["Vladimir Putin","Leaders & Politics"],["Fidel Castro","Leaders & Politics"],["Che Guevara","Leaders & Politics"],["Haile Selassie","Leaders & Politics"],["Kwame Nkrumah","Leaders & Politics"],["Patrice Lumumba","Leaders & Politics"],["Princess Diana","Leaders & Politics","Diana, Princess of Wales"],["King Charles III","Leaders & Politics"],["Rani Lakshmibai","Leaders & Politics","Lakshmibai, Rani of Jhansi"],["Tipu Sultan","Leaders & Politics"],["Shivaji","Leaders & Politics"],["Srinivasa Ramanujan","Mathematics"],["C. V. Raman","Science"],["Homi J. Bhabha","Science"],["Jagadish Chandra Bose","Science"],["Satyendra Nath Bose","Science"],["Subrahmanyan Chandrasekhar","Science"],["Johannes Kepler","Science"],["Nicolaus Copernicus","Science"],["Edwin Hubble","Science"],["Emmy Noether","Mathematics"],["Kurt Gödel","Mathematics"],["Euclid","Mathematics"],["Pythagoras","Mathematics"],["Carl Friedrich Gauss","Mathematics"],["Leonhard Euler","Mathematics"],["Blaise Pascal","Science"],["Max Planck","Science"],["Erwin Schrödinger","Science"],["Paul Dirac","Science"],["Enrico Fermi","Science"],["Robert Oppenheimer","Science","J. Robert Oppenheimer"],["Lise Meitner","Science"],["Dmitri Mendeleev","Science"],["Antoine Lavoisier","Science"],["James Clerk Maxwell","Science"],["Guglielmo Marconi","Science"],["Alexander Graham Bell","Science"],["Orville Wright","Science"],["Wilbur Wright","Science"],["Rachel Carson","Science"],["Barbara McClintock","Science"],["Chien-Shiung Wu","Science"],["Dorothy Hodgkin","Science"],["Jennifer Doudna","Science"],["Katalin Karikó","Science"],["Peter Higgs","Science"],["Roger Penrose","Science"],["Kip Thorne","Science"],["Brian Cox","Science","Brian Cox (physicist)"],["Michio Kaku","Science"],["Richard Dawkins","Science"],["Linus Pauling","Science"],["Alfred Nobel","Science"],["Hypatia","Mathematics"],["Maryam Mirzakhani","Mathematics"],["Terence Tao","Mathematics"],["John Nash","Mathematics","John Forbes Nash Jr."],["Al-Khwarizmi","Mathematics","Muhammad ibn Musa al-Khwarizmi"],["Johannes Gutenberg","History & Culture"],["Cyrus the Great","History & Culture"],["Ramesses II","History & Culture"],["Tutankhamun","History & Culture"],["Nefertiti","History & Culture"],["Hannibal","History & Culture"],["Charlemagne","History & Culture"],["Augustus","History & Culture"],["Pericles","History & Culture"],["Qin Shi Huang","History & Culture"],["Kublai Khan","History & Culture"],["Saladin","History & Culture"],["Ashoka","History & Culture"],["Sitting Bull","History & Culture"],["Geronimo","History & Culture"],["Pocahontas","History & Culture"],["Sacagawea","History & Culture"],["Anne Boleyn","History & Culture"],["Henry VIII","History & Culture"],["Elizabeth I","History & Culture"],["Queen Victoria","History & Culture"],["Peter the Great","History & Culture"],["Suleiman the Magnificent","History & Culture"],["Crazy Horse","History & Culture"],["Salman Rushdie","Literature"],["Arundhati Roy","Literature"],["R. K. Narayan","Literature"],["Premchand","Literature"],["Kalidasa","Literature"],["Haruki Murakami","Literature"],["Paulo Coelho","Literature"],["Chinua Achebe","Literature"],["Chimamanda Ngozi Adichie","Literature"],["Pablo Neruda","Literature"],["Jorge Luis Borges","Literature"],["Albert Camus","Literature"],["Oscar Wilde","Literature"],["Mary Shelley","Literature"],["Charlotte Brontë","Literature"],["Thomas Hardy","Literature"],["James Joyce","Literature"],["Robert Frost","Literature"],["Walt Whitman","Literature"],["Langston Hughes","Literature"],["John Steinbeck","Literature"],["Isaac Asimov","Literature"],["Ursula K. Le Guin","Literature"],["George R. R. Martin","Literature"],["Roald Dahl","Literature"],["Dr. Seuss","Literature"],["Hans Christian Andersen","Literature"],["C. S. Lewis","Literature"],["Miguel de Cervantes","Literature"],["Johann Wolfgang von Goethe","Literature"],["Anton Chekhov","Literature"],["Neil Gaiman","Literature"],["Kahlil Gibran","Literature"],["Raphael","Art & Design"],["Sandro Botticelli","Art & Design"],["Caravaggio","Art & Design"],["Johannes Vermeer","Art & Design"],["Francisco Goya","Art & Design"],["Édouard Manet","Art & Design"],["Paul Cézanne","Art & Design"],["Paul Gauguin","Art & Design"],["Henri Matisse","Art & Design"],["Gustav Klimt","Art & Design"],["Edvard Munch","Art & Design"],["Wassily Kandinsky","Art & Design"],["Piet Mondrian","Art & Design"],["Jackson Pollock","Art & Design"],["Georgia O'Keeffe","Art & Design"],["Jean-Michel Basquiat","Art & Design"],["Auguste Rodin","Art & Design"],["Alexander Calder","Art & Design"],["Ai Weiwei","Art & Design"],["M. F. Husain","Art & Design"],["Raja Ravi Varma","Art & Design"],["Amrita Sher-Gil","Art & Design"],["Frank Lloyd Wright","Art & Design"],["Le Corbusier","Art & Design"],["Zaha Hadid","Art & Design"],["Antoni Gaudí","Art & Design"],["I. M. Pei","Art & Design"],["Christian Dior","Art & Design"],["Vivienne Westwood","Art & Design"],["Alexander McQueen","Art & Design"],["Gianni Versace","Art & Design"],["Virgil Abloh","Art & Design"],["Hippocrates","Medicine & Health"],["Galen","Medicine & Health"],["Avicenna","Medicine & Health"],["Edward Jenner","Medicine & Health"],["Joseph Lister","Medicine & Health"],["Ignaz Semmelweis","Medicine & Health"],["Jonas Salk","Medicine & Health"],["Albert Sabin","Medicine & Health"],["Elizabeth Blackwell","Medicine & Health"],["Virginia Apgar","Medicine & Health"],["Christiaan Barnard","Medicine & Health"],["Anthony Fauci","Medicine & Health"],["Paul Ehrlich","Medicine & Health"],["Robert Koch","Medicine & Health"],["Santiago Ramón y Cajal","Medicine & Health"],["Sushruta","Medicine & Health"],["Henrietta Lacks","Medicine & Health"],["Frederick Banting","Medicine & Health"],["Florence Nightingale","Medicine & Health"],["Yuri Gagarin","Exploration & Space"],["Buzz Aldrin","Exploration & Space"],["Sally Ride","Exploration & Space"],["Valentina Tereshkova","Exploration & Space"],["Kalpana Chawla","Exploration & Space"],["Sunita Williams","Exploration & Space"],["John Glenn","Exploration & Space"],["Alan Shepard","Exploration & Space"],["Ferdinand Magellan","Exploration & Space"],["Vasco da Gama","Exploration & Space"],["James Cook","Exploration & Space"],["Roald Amundsen","Exploration & Space"],["Ernest Shackleton","Exploration & Space"],["Edmund Hillary","Exploration & Space"],["Tenzing Norgay","Exploration & Space"],["Leif Erikson","Exploration & Space"],["Jacques Cousteau","Exploration & Space"],["Robert Falcon Scott","Exploration & Space"],["Amerigo Vespucci","Exploration & Space"],["Rakesh Sharma","Exploration & Space"],["Chris Hadfield","Exploration & Space"],["Mae Jemison","Exploration & Space"],["Wernher von Braun","Exploration & Space"],["Konstantin Tsiolkovsky","Exploration & Space"],["Robert Goddard","Exploration & Space","Robert H. Goddard"],["Mother Teresa","Activism & Humanitarians"],["Malala Yousafzai","Activism & Humanitarians"],["Greta Thunberg","Activism & Humanitarians"],["Desmond Tutu","Activism & Humanitarians"],["Malcolm X","Activism & Humanitarians"],["César Chávez","Activism & Humanitarians"],["Emmeline Pankhurst","Activism & Humanitarians"],["Sojourner Truth","Activism & Humanitarians"],["Clara Barton","Activism & Humanitarians"],["Albert Schweitzer","Activism & Humanitarians"],["Wangari Maathai","Activism & Humanitarians"],["Kailash Satyarthi","Activism & Humanitarians"],["Elie Wiesel","Activism & Humanitarians"],["Oskar Schindler","Activism & Humanitarians"],["Raoul Wallenberg","Activism & Humanitarians"],["Gloria Steinem","Activism & Humanitarians"],["Angela Davis","Activism & Humanitarians"],["Bayard Rustin","Activism & Humanitarians"],["Ruby Bridges","Activism & Humanitarians"],["Helen Keller","Activism & Humanitarians"],["Muhammad Yunus","Activism & Humanitarians"],["Vandana Shiva","Activism & Humanitarians"],["Dorothy Day","Activism & Humanitarians"],["Immanuel Kant","Philosophy & Religion"],["Friedrich Nietzsche","Philosophy & Religion"],["René Descartes","Philosophy & Religion"],["Voltaire","Philosophy & Religion"],["Jean-Jacques Rousseau","Philosophy & Religion"],["John Locke","Philosophy & Religion"],["David Hume","Philosophy & Religion"],["Karl Marx","Philosophy & Religion"],["Adam Smith","Philosophy & Religion"],["Søren Kierkegaard","Philosophy & Religion"],["Jean-Paul Sartre","Philosophy & Religion"],["Simone de Beauvoir","Philosophy & Religion"],["Hannah Arendt","Philosophy & Religion"],["Thomas Aquinas","Philosophy & Religion"],["Augustine of Hippo","Philosophy & Religion"],["Martin Luther","Philosophy & Religion"],["Laozi","Philosophy & Religion"],["Zoroaster","Philosophy & Religion"],["Guru Nanak","Philosophy & Religion"],["Swami Vivekananda","Philosophy & Religion"],["Adi Shankara","Philosophy & Religion"],["Mahavira","Philosophy & Religion"],["Baruch Spinoza","Philosophy & Religion"],["Ludwig Wittgenstein","Philosophy & Religion"],["Bertrand Russell","Philosophy & Religion"],["Niccolò Machiavelli","Philosophy & Religion"],["Marcus Aurelius","Philosophy & Religion"],["Pope Francis","Philosophy & Religion"],["Francis of Assisi","Philosophy & Religion"],["Epicurus","Philosophy & Religion"],["Brahmagupta","Mathematics"],["Bhāskara II","Mathematics"],["Fibonacci","Mathematics"],["Bernhard Riemann","Mathematics"],["David Hilbert","Mathematics"],["Sofya Kovalevskaya","Mathematics"],["Évariste Galois","Mathematics"],["Andrew Wiles","Mathematics"],["Sophie Germain","Mathematics"],["M. Visvesvaraya","Engineering"],["Isambard Kingdom Brunel","Engineering"],["Gustave Eiffel","Engineering"],["James Watt","Engineering"],["George Stephenson","Engineering"],["Emily Warren Roebling","Engineering"],["Rudolf Diesel","Engineering"],["Carl Benz","Engineering"],["E. Sreedharan","Engineering"],["Verghese Kurien","Engineering"],["Fazlur Rahman Khan","Engineering"],["Ram Mohan Roy","Activism & Humanitarians"],["Savitribai Phule","Activism & Humanitarians"],["Jyotirao Phule","Activism & Humanitarians"],["Ishwar Chandra Vidyasagar","Activism & Humanitarians"],["Periyar","Activism & Humanitarians"],["William Wilberforce","Activism & Humanitarians"]];
 /* Hand-drawn doodles, one per field, plus a few extras. 64 x 64 viewBox, stroke only. */
 const DOODLES = {
+  'Mathematics': 'M10 54h44L10 12zM18 46V32l15 14zM38 14h18M47 5v18',
+  'Engineering': 'M32 8v9M32 47v9M8 32h9M47 32h9M15 15l7 7M42 42l7 7M49 15l-7 7M22 42l-7 7M32 18c19 0 19 28 0 28S13 18 32 18M32 27c7 0 7 10 0 10s-7-10 0-10',
   'Business': 'M10 22c14-2 30-2 44 0 1 10 1 20-1 30-14 2-29 2-42 0-2-10-2-20-1-30M24 22c0-12 16-12 16 0M11 35c14 5 28 5 42 0M29 37h6',
   'Technology': 'M20 20c8-1 16-1 24 0 1 8 1 16 0 24-8 1-16 1-24 0-1-8-1-16 0-24M27 11v9M37 11v9M27 44v9M37 44v9M11 27h9M11 37h9M44 27h9M44 37h9M28 29l8 0 0 7-8 0z',
   'Film & TV': 'M11 27c14-1 28-1 42 0l-1 26c-13 1-27 1-40 0zM11 27l-2-10 40-8 3 10M18 15l7 8M31 13l7 7M28 34l13 7-13 8z',
@@ -320,6 +388,7 @@ const DOODLES = {
   arrow: 'M6 14c24-4 42 10 38 38M33 43l11 11 10-13',
   squiggle: 'M4 38c7-18 14-18 18-4s11 14 17 0 13-16 21-2',
   underline: 'M4 40c62-14 148-18 252-8M30 52c60-8 120-10 188-6',
+  heart: 'M32 54C15 42 8 33 10 22c3-13 18-12 22-1 4-11 19-12 22 1 2 11-5 20-22 32',
   tick: 'M10 35l14 15c8-16 17-27 31-37',
   search: 'M28 10c24-1 24 38 0 37S4 11 28 10M41 41l15 15',
   moon: 'M42 8C18 10 8 34 22 49c11 11 28 8 35-5-26 8-36-18-15-36',
@@ -332,7 +401,14 @@ const WIKI_OVERRIDE = {};
 PEOPLE.forEach(p => { if (p[2]) WIKI_OVERRIDE[p[0]] = p[2]; });
 
 const TAB_COLORS = ['#2C4A3B', '#8A6532', '#1F5C57', '#5B3A5C', '#28405C', '#5C5A2E', '#5C2A2E', '#3E4C63'];
-const CATEGORIES = ['All'].concat([...new Set(PEOPLE.map(p => p[1]))]);
+const FIELD_ORDER = ['Science', 'Mathematics', 'Philosophy & Religion', 'Literature', 'Art & Design', 'Music', 'Engineering', 'Technology', 'History & Culture', 'Exploration & Space', 'Activism & Humanitarians', 'Medicine & Health', 'Leaders & Politics', 'Film & TV', 'Sports', 'Business'];
+const CATEGORIES = ['All'].concat(FIELD_ORDER.filter(f => PEOPLE.some(p => p[1] === f)));
+/* The full view takes one name from each field in turn, so no field or list position ranks above another. */
+const MIXED = (() => {
+  const lanes = CATEGORIES.slice(1).map(f => PEOPLE.filter(p => p[1] === f)), out = [];
+  for (let i = 0; out.length < PEOPLE.length; i++) lanes.forEach(l => { if (l[i]) out.push(l[i]); });
+  return out;
+})();
 const PAGE = 24;
 
 const initials = name => name.split(' ').filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -360,8 +436,7 @@ async function thumbs(names) {
   const need = names.filter(n => !THUMBS.has(n));
   for (let i = 0; i < need.length; i += 40) {
     const batch = need.slice(i, i + 40), titles = batch.map(n => WIKI_OVERRIDE[n] || n);
-    const job = fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=400&pilimit=50&titles=' + encodeURIComponent(titles.join('|')))
-      .then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
+    const job = jf('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=400&pilimit=50&titles=' + encodeURIComponent(titles.join('|')))
       .then(j => {
         const q = j.query || {}, hop = new Map();
         (q.normalized || []).concat(q.redirects || []).forEach(x => hop.set(x.from, x.to));
@@ -372,10 +447,9 @@ async function thumbs(names) {
   }
   return Promise.all(names.map(n => THUMBS.get(n)));
 }
-function paint(cards) {
-  const names = cards.map(c => c.dataset.name);
-  thumbs(names).then(urls => cards.forEach((c, i) => {
-    if (!urls[i]) return;
+function fill(cards) {
+  thumbs(cards.map(c => c.dataset.name)).then(urls => cards.forEach((c, i) => {
+    if (!urls[i] || !c.isConnected) return;
     const img = new Image();
     img.alt = '';
     img.onload = () => c.querySelector('.tab').classList.add('has-photo');
@@ -384,12 +458,19 @@ function paint(cards) {
     c.querySelector('.tab').appendChild(img);
   }));
 }
+const near = window.IntersectionObserver && new IntersectionObserver(entries => {
+  const due = entries.filter(e => e.isIntersecting).map(e => e.target);
+  due.forEach(c => near.unobserve(c));
+  if (due.length) fill(due);
+}, { rootMargin: '400px' });
+function paint(cards) { if (near) cards.forEach(c => near.observe(c)); else fill(cards); }
 
 /* ---------- lives already opened, kept on this device only ---------- */
 const seen = new Set();
 try { JSON.parse(localStorage.getItem('almanac-seen') || '[]').forEach(n => seen.add(n)); } catch (e) {}
 function showMet() {
   const n = PEOPLE.filter(p => seen.has(p[0])).length;
+  document.getElementById('metBar').max = PEOPLE.length;
   document.getElementById('metBar').value = n;
   document.getElementById('metText').textContent = n ? 'You have met ' + n + ' of ' + PEOPLE.length + ' lives.' : PEOPLE.length + ' lives are waiting. Open your first.';
 }
@@ -477,13 +558,13 @@ moreBtn.addEventListener('click', () => {
 });
 
 function renderCurated() {
-  const list = activeCategory === 'All' ? PEOPLE : PEOPLE.filter(p => p[1] === activeCategory);
+  const list = activeCategory === 'All' ? MIXED : PEOPLE.filter(p => p[1] === activeCategory);
   resultInfo.textContent = list.length + ' curated profiles' + (activeCategory === 'All' ? '' : ' in ' + activeCategory) + '.';
   emptyState.classList.add('hidden');
   setList(list);
 }
 /* A new view must cancel any search still waiting or in flight. */
-function cancelSearch() { clearTimeout(searchTimer); searchToken++; }
+function cancelSearch() { clearTimeout(searchTimer); searchToken++; resultInfo.classList.remove('loading'); }
 
 catRow.innerHTML = CATEGORIES.map(c => '<button type="button" class="cat-btn" data-cat="' + esc(c) + '" aria-pressed="' + (c === 'All') + '">' + esc(c) + '</button>').join('');
 function setCategory(c) {
@@ -509,151 +590,613 @@ searchInput.addEventListener('input', () => {
 
 async function runSearch(query) {
   const myToken = ++searchToken;
-  const qLower = query.toLowerCase();
-  const local = PEOPLE.filter(p => p[0].toLowerCase().includes(qLower)).map(p => [p[0], p[1]]);
+  const local = findPeople(query);
   resultInfo.textContent = 'Searching for "' + query + '"…';
+  resultInfo.classList.add('loading');
   emptyState.classList.add('hidden');
   setList(local);
+  let extra = [], offline = false, unfiltered = false;
   try {
-    const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(query) + '&gsrlimit=14&prop=pageterms&format=json&origin=*';
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('http');
-    const data = await res.json();
+    const data = await jf('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(query) + '&gsrlimit=20&prop=pageterms|pageprops&ppprop=wikibase_item|disambiguation&format=json&origin=*');
     if (myToken !== searchToken) return;
-    const pages = data.query && data.query.pages ? Object.values(data.query.pages).sort((a, b) => a.index - b.index).filter(pg => !/disambiguation|^(List|Lists) of /i.test(pg.title)) : [];
-    const known = new Set(local.map(p => (WIKI_OVERRIDE[p[0]] || p[0]).toLowerCase()));
-    const extra = pages.filter(pg => !known.has(pg.title.toLowerCase()))
-      .map(pg => [pg.title, (pg.terms && pg.terms.description && pg.terms.description[0]) || 'Wikipedia result']);
-    const combined = local.concat(extra);
-    if (!combined.length) {
-      setList([]);
-      emptyState.textContent = 'No one matching "' + query + '" in the curated set or on Wikipedia. Try a fuller name or a different spelling.';
-      emptyState.classList.remove('hidden');
-      resultInfo.textContent = '';
-      return;
+    let pages = data.query ? Object.values(data.query.pages).sort((a, b) => a.index - b.index) : [];
+    pages = pages.filter(pg => pg.pageprops && /^Q\d+$/.test(pg.pageprops.wikibase_item) && !('disambiguation' in pg.pageprops));
+    /* Keep only results that Wikidata records as human beings. */
+    if (pages.length) {
+      try {
+        const q = 'SELECT ?p WHERE { VALUES ?p { ' + pages.map(pg => 'wd:' + pg.pageprops.wikibase_item).join(' ') + ' } ?p wdt:P31 wd:Q5 }';
+        const humans = new Set((await jf(SPARQL + encodeURIComponent(q))).results.bindings.map(r => r.p.value.split('/').pop()));
+        pages = pages.filter(pg => humans.has(pg.pageprops.wikibase_item));
+      } catch (e) { unfiltered = true; }
     }
-    resultInfo.textContent = combined.length + ' result' + (combined.length === 1 ? '' : 's') + ' for "' + query + '".';
-    setList(combined);
+    if (myToken !== searchToken) return;
+    const known = new Set(local.map(p => fold(WIKI_OVERRIDE[p[0]] || p[0])));
+    extra = pages.filter(pg => !known.has(fold(pg.title)))
+      .map(pg => [pg.title, (pg.terms && pg.terms.description && pg.terms.description[0]) || 'From Wikipedia']);
   } catch (e) {
     if (myToken !== searchToken) return;
-    resultInfo.textContent = local.length ? local.length + ' curated match' + (local.length === 1 ? '' : 'es') + ' for "' + query + '". Live search is offline, so more names can’t be loaded.' : 'Live search is offline and "' + query + '" isn’t in the curated set. Check your connection and try again.';
+    offline = true;
   }
+  resultInfo.classList.remove('loading');
+  const combined = local.concat(extra);
+  if (extra.length) setList(combined);
+  if (!combined.length) {
+    emptyState.textContent = offline ? 'Live search is offline and "' + query + '" is not in the collection. Check your connection.' : 'No person found for "' + query + '". Try a fuller name, another spelling, or a field such as Mathematics.';
+    emptyState.classList.remove('hidden');
+    resultInfo.textContent = '';
+    return;
+  }
+  resultInfo.textContent = combined.length + ' result' + (combined.length === 1 ? '' : 's') + ' for "' + query + '".'
+    + (offline ? ' Live search is offline, so only the collection was searched.' : '')
+    + (unfiltered ? ' Some Wikipedia results may not be people.' : '');
 }
 
 /* ---------- profile dialog ---------- */
-const MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const WD='https://www.wikidata.org/w/api.php?format=json&origin=*&';
-const SKIP=/^(see also|references|notes|notes and references|footnotes|external links|further reading|sources|citations|bibliography|explanatory notes)$/i;
-const MEM={};let modalToken=0,lastFocus=null;
-const $=id=>document.getElementById(id);
-const smart=s=>s.replace(/(^|[\s(\[—–])"/g,'$1“').replace(/"/g,'”').replace(/(^|[\s(\[—–])'/g,'$1‘').replace(/'/g,'’');
-const para=t=>t.replace(/E = mc2\b/g,'E = mc²').split(/\n{2,}/).map(p=>p.trim()).filter(Boolean).map(p=>p.startsWith('###')?'<h4>'+esc(smart(p.slice(3,-3)))+'</h4>':'<p class="panel-copy">'+esc(smart(p)).replace(/\n/g,'<br>')+'</p>').join('');
-const put=(i,h)=>{const e=$(i);if(e)e.querySelector('.pb').innerHTML=h};
-const hide=i=>{const e=$(i);if(e)e.classList.add('hidden')};
-const jf=u=>{const c=new AbortController();setTimeout(()=>c.abort(),15000);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http');return r.json()})};
-function sents(t){const p=t.replace(/\s+/g,' ').trim().split(/(?<=[.!?]["”']?)\s+(?=[A-Z“"])/),o=[];p.forEach(s=>{if(o.length&&/(\b[A-Z]|\b(?:Dr|Mr|Mrs|Ms|St|Jr|Sr|Mt|vs|No))\.["”']?$/.test(o[o.length-1]))o[o.length-1]+=' '+s;else o.push(s)});return o}
-function cut(t,max){const s=sents(t);let i=0,n=0;while(i<s.length&&(i===0||n+s[i].length<=max)){n+=s[i].length+1;i++}return[s.slice(0,i).join(' '),s.slice(i).join(' ')]}
-function parse(txt){const re=/^(={2,4})\s*(.+?)\s*\1\s*$/gm,S=[{t:'',l:1,b:''}];let last=0,m,cur=S[0];while((m=re.exec(txt))){cur.b=txt.slice(last,m.index).trim();cur={t:m[2],l:m[1].length,b:''};S.push(cur);last=re.lastIndex}cur.b=txt.slice(last).trim();return S}
-function sec(S,re){const i=S.findIndex(s=>s.l>1&&re.test(s.t));if(i<0)return'';let b=S[i].b;for(let j=i+1;b.length<80&&j<S.length&&S[j].l>S[i].l;j++)b+=(b?'\n\n':'')+S[j].b;return b}
-function fmt(v){const m=v&&/^([+-])(\d+)-(\d\d)-(\d\d)/.exec(v.time||'');if(!m)return'';const y=(+m[2])+(m[1]==='-'?' BCE':''),p=v.precision;return p>=11?(+m[4])+' '+MO[m[3]-1]+' '+y:p===10?MO[m[3]-1]+' '+y:p===9?y:'c. '+y}
-const claim=(c,p)=>{const a=(c[p]||[]).filter(x=>x.rank!=='deprecated'&&x.mainsnak&&x.mainsnak.datavalue),f=a.filter(x=>x.rank==='preferred');return(f.length?f:a).map(x=>x.mainsnak.datavalue.value)};
+/* ---------- name matching that forgives accents, punctuation, other names and small typos ---------- */
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
-function openModal(name,category){
-  const tok=++modalToken,title=WIKI_OVERRIDE[name]||name,id='reflection-'+tok,rk='almanac-reflection:'+name;
-  lastFocus=document.activeElement;
-  modalBackdrop.classList.remove('hidden');document.body.style.overflow='hidden';document.querySelector('.site-shell').inert=true;
-  const sk='<p class="panel-copy skeleton">Loading this story…</p>';
-  const panel=(i,l,b,c)=>'<section class="profile-panel '+(c||'')+'" id="'+i+'"><h3 class="panel-label"><span class="pl">'+l+'</span></h3><div class="pb">'+b+'</div></section>';
-  modalBody.setAttribute('aria-labelledby','profileTitle');
-  modalBody.innerHTML='<button class="modal-close" id="modalCloseBtn" aria-label="Close">×</button>'
-    +'<div class="profile-head"><div class="profile-monogram" id="profilePortraitFallback" style="background:'+colorFor(name)+'">'+esc(initials(name))+'</div>'
-    +'<div><div class="profile-eyebrow">Almanac · profile dossier</div><h2 class="modal-name profile-name" id="profileTitle">'+esc(name)+'</h2><p class="modal-desc" id="modalDesc">'+esc(category)+'</p><div class="profile-dates" id="dates"></div></div></div>'
-    +'<div class="profile-grid">'+panel('pOrigin','Origin',sk,'full')+panel('pSum','Significance & summary',sk,'wide')+panel('pImp','Impact',sk)+panel('pWorks','Notable works',sk)+panel('pViews','Views & ideas',sk)+panel('pGlance','Life at a glance',sk)
-    +panel('pStory','The full story','<div class="story" id="story"></div>','full hidden')
-    +'<section class="profile-panel full"><h3 class="panel-label">Your reflection</h3><div class="reflection-box"><label for="'+id+'">What do you think about '+esc(name)+' or their ideas?</label><textarea id="'+id+'" placeholder="Share your view, question their ideas, or note what you agree or disagree with…"></textarea><div class="reflection-actions"><small>Stays on this device. It is never sent anywhere.</small><button type="button" id="saveReflection">Save reflection</button></div><div class="reflection-saved" id="reflectionSaved" aria-live="polite"></div></div></section></div>'
-    +'<div class="profile-source" id="profileSource"></div>';
-  const ta=$(id);try{ta.value=localStorage.getItem(rk)||MEM[rk]||''}catch(e){ta.value=MEM[rk]||''}
-  $('modalCloseBtn').addEventListener('click',closeModal);$('modalCloseBtn').focus();
-  $('saveReflection').addEventListener('click',()=>{const v=ta.value.trim();let ok=true;MEM[rk]=v;try{localStorage.setItem(rk,v)}catch(e){ok=false}$('reflectionSaved').textContent=v?(ok?'Saved on this device.':'Saved until you close this page.'):'Write a thought first, then save it.'});
-  load(name,title,category,tok).catch(e=>{
-    if(tok!==modalToken)return;
-    if(!document.querySelector('#pSum .skeleton')){document.querySelectorAll('.profile-panel .skeleton').forEach(n=>n.closest('.profile-panel').classList.add('hidden'));return}
-    const amb=e.message==='amb';
-    put('pSum','<p class="panel-copy">'+(amb?'This name matches several people. Try searching with a fuller name.':'We couldn’t load this profile. Check your connection, then try again.')+'</p>'+(amb?'':'<button class="retry-btn" id="retryBtn" type="button">Try again</button>'));
-    ['pOrigin','pImp','pWorks','pViews','pGlance'].forEach(hide);const b=$('retryBtn');if(b)b.onclick=()=>openModal(name,category);
+/* Number of single-letter edits between two words, giving up once it passes the limit. */
+function edits(a, b, limit) {
+  if (Math.abs(a.length - b.length) > limit) return limit + 1;
+  let prev2 = [], prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], prev2[j - 2] + 1);
+    }
+    prev2 = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+const INDEX = PEOPLE.map(p => {
+  const names = [p[0], WIKI_OVERRIDE[p[0]] || ''].concat(ALIASES[p[0]] || []).filter(Boolean).map(fold);
+  return { p, names, words: names.join(' ').split(' '), field: fold(p[1]) };
+});
+
+/* Best first: the name starts with it, contains it, every word is close, or the field matches. */
+function findPeople(query) {
+  const q = fold(query);
+  if (!q) return [];
+  const parts = q.split(' '), hits = [];
+  INDEX.forEach(x => {
+    let score = 0;
+    if (x.names.some(n => n.startsWith(q))) score = 4;
+    else if (x.names.some(n => n.includes(q))) score = 3;
+    else if (parts.every(w => x.words.some(v => v.startsWith(w) || (w.length > 3 && edits(w, v, w.length > 6 ? 2 : 1) <= (w.length > 6 ? 2 : 1))))) score = 2;
+    else if (x.field.split(' ').some(v => v.length > 3 && v.startsWith(q))) score = 1;
+    if (score) hits.push({ p: x.p, score });
+  });
+  return hits.sort((a, b) => b.score - a.score).map(h => [h.p[0], h.p[1]]);
+}
+
+/* ---------- storage, favourites and the journal ---------- */
+function readStore(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+/* A null value removes the key. Returns false when the browser refuses (private mode, quota). */
+function writeStore(key, value) {
+  try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); return true; } catch (e) { return false; }
+}
+function readList(key) {
+  try { const v = JSON.parse(readStore(key) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch (e) { return []; }
+}
+const favourites = new Set(readList('almanac-favs'));
+const isFavourite = name => favourites.has(name);
+function toggleFavourite(name) {
+  if (favourites.has(name)) favourites.delete(name); else favourites.add(name);
+  writeStore('almanac-favs', JSON.stringify([...favourites]));
+  renderJournal();
+  return favourites.has(name);
+}
+function notes() {
+  const found = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith('almanac-reflection:') && localStorage.getItem(k)) found[k.slice(19)] = localStorage.getItem(k);
+    }
+  } catch (e) { /* storage unavailable: only this visit's notes below */ }
+  Object.keys(MEM).forEach(k => { if (MEM[k]) found[k.slice(19)] = MEM[k]; else delete found[k.slice(19)]; });
+  return found;
+}
+const categoryOf = name => { const p = PEOPLE.find(x => x[0] === name); return p ? p[1] : 'Saved'; };
+
+function renderJournal() {
+  const box = document.getElementById('journalBody'), saved = notes(), names = Object.keys(saved);
+  const chips = [...favourites].map(n => personChip(n, n, categoryOf(n))).join('');
+  box.innerHTML = '<div><h3>Favourites</h3>' + (chips ? '<div class="work-chips">' + chips + '</div>' : '<p class="muted">Open a profile and press Favourite to keep it here.</p>') + '</div>'
+    + '<div><h3>Reflections</h3>' + (names.length ? names.map(n => '<article class="note">' + personChip(n, n, categoryOf(n)) + '<p>' + esc(saved[n]) + '</p></article>').join('') : '<p class="muted">Your saved notes will appear here.</p>') + '</div>';
+  const empty = !favourites.size && !names.length;
+  document.getElementById('exportBtn').disabled = empty;
+  document.getElementById('clearBtn').disabled = empty;
+}
+
+(function () {
+  const section = document.getElementById('journal'), clear = document.getElementById('clearBtn');
+  section.addEventListener('click', e => {
+    const chip = e.target.closest('.person-chip');
+    if (chip) openPerson(chip.dataset.name, chip.dataset.cat, chip, e.detail === 0);
+  });
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ favourites: [...favourites], reflections: notes() }, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'almanac-journal.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  /* Erasing needs a second press, so a stray tap cannot lose anything. */
+  let armed = 0;
+  const disarm = () => { clearTimeout(armed); armed = 0; clear.textContent = 'Erase journal'; };
+  clear.addEventListener('click', () => {
+    if (!armed) { clear.textContent = 'Press again to erase'; armed = setTimeout(disarm, 4000); return; }
+    disarm();
+    Object.keys(notes()).forEach(n => writeStore('almanac-reflection:' + n, null));
+    Object.keys(MEM).forEach(k => delete MEM[k]);
+    favourites.clear();
+    writeStore('almanac-favs', null);
+    renderJournal();
+  });
+})();
+
+/* ---------- profile dialog ----------
+   Text comes from Wikipedia and facts from Wikidata. Nothing here is written by Almanac
+   except section headings, and everything fetched is escaped before it reaches the page. */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WD = 'https://www.wikidata.org/w/api.php?format=json&origin=*&';
+const WPQ = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&';
+const SKIP = /^(see also|references|notes|notes and references|footnotes|external links|further reading|sources|citations|bibliography|explanatory notes|works cited|gallery)$/i;
+/* Panels filled from matching article headings, in reading order. Each heading is used once. */
+const TOPICS = [
+  ['pEarly', 'Early life and education', /^(early (life|years)|childhood|youth|education|background|biography)/i],
+  ['pAchieve', 'Achievements and recognition', /(achievement|awards|honou?rs|accolades|recognition|records)/i],
+  ['pContrib', 'Contributions', /(contribution|research|discover|invention|scientific (work|career)|mathematic)/i],
+  ['pIdeas', 'Ideas and worldview', /(views|beliefs|philosoph|ideolog|political (position|thought)|religio|thought|ideas|advocacy|activism)/i],
+  ['pContext', 'Historical context', /(historical (context|background)|times|era)$/i],
+  ['pHard', 'Challenges and controversies', /(controvers|criticism|challenges|allegation|legal issues|arrest|imprisonment|persecution)/i],
+  ['pLegacy', 'Legacy and influence', /(legacy|impact|influence|in popular culture|cultural depictions|commemoration)/i]
+];
+const MEM = {};
+let modalToken = 0, lastFocus = null;
+const $ = id => document.getElementById(id);
+
+const smart = s => s.replace(/(^|[\s(\[—–])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(\[—–])'/g, '$1‘').replace(/'/g, '’');
+const para = t => t.replace(/E = mc2\b/g, 'E = mc²').split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
+  .map(p => p.startsWith('###') ? '<h4>' + esc(smart(p.slice(3, -3))) + '</h4>' : '<p class="panel-copy">' + esc(smart(p)).replace(/\n/g, '<br>') + '</p>').join('');
+const put = (i, h) => { const e = $(i); if (e) { e.querySelector('.pb').innerHTML = h; e.classList.remove('hidden'); } };
+const hide = i => { const e = $(i); if (e) e.classList.add('hidden'); };
+
+/* One fetch helper: a time limit on every request, and an error for any bad status. */
+function jf(u) {
+  const c = new AbortController(), timer = setTimeout(() => c.abort(), 15000);
+  return fetch(u, { signal: c.signal })
+    .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .finally(() => clearTimeout(timer));
+}
+
+function sents(t) {
+  const parts = t.replace(/\s+/g, ' ').trim().split(/(?<=[.!?]["”']?)\s+(?=[A-Z“"])/), out = [];
+  parts.forEach(s => {
+    if (out.length && /(\b[A-Z]|\b(?:Dr|Mr|Mrs|Ms|St|Jr|Sr|Mt|vs|No))\.["”']?$/.test(out[out.length - 1])) out[out.length - 1] += ' ' + s;
+    else out.push(s);
+  });
+  return out;
+}
+function cut(t, max) {
+  const s = sents(t);
+  let i = 0, n = 0;
+  while (i < s.length && (i === 0 || n + s[i].length <= max)) { n += s[i].length + 1; i++; }
+  return s.slice(0, i).join(' ');
+}
+/* Split a plain-text article into top-level sections, folding sub-headings into their parent. */
+function sections(txt) {
+  const re = /^(={2,4})\s*(.+?)\s*\1\s*$/gm, all = [{ t: '', l: 1, b: '' }];
+  let last = 0, m, cur = all[0];
+  while ((m = re.exec(txt))) {
+    cur.b = txt.slice(last, m.index).trim();
+    cur = { t: m[2], l: m[1].length, b: '' };
+    all.push(cur);
+    last = re.lastIndex;
+  }
+  cur.b = txt.slice(last).trim();
+  const top = [];
+  let parent = null;
+  all.forEach(s => {
+    if (s.l === 2) { parent = SKIP.test(s.t) ? null : { t: s.t, b: s.b }; if (parent) top.push(parent); }
+    else if (s.l > 2 && parent && s.b) parent.b += '\n\n###' + s.t + '###\n\n' + s.b;
+  });
+  return top.filter(x => x.b.length > 80);
+}
+
+/* ---------- Wikidata helpers ---------- */
+function year(v) {
+  const m = v && /^([+-])(\d+)-/.exec(v.time || '');
+  return m ? (m[1] === '-' ? -m[2] : +m[2]) : null;
+}
+/* Respect the recorded precision, so a century is never shown as an exact day. */
+function fmt(v) {
+  const m = v && /^([+-])(\d+)-(\d\d)-(\d\d)/.exec(v.time || '');
+  if (!m) return '';
+  const y = (+m[2]) + (m[1] === '-' ? ' BCE' : ''), p = v.precision;
+  if (p >= 11) return (+m[4]) + ' ' + MONTHS[m[3] - 1] + ' ' + y;
+  if (p === 10) return MONTHS[m[3] - 1] + ' ' + y;
+  if (p === 9) return y;
+  const size = p === 8 ? 'decade' : p === 7 ? 'century' : '';
+  return size ? 'about ' + y + ' (' + size + ' known)' : 'about ' + y;
+}
+const statements = (c, p) => {
+  const a = (c[p] || []).filter(x => x.rank !== 'deprecated' && x.mainsnak && x.mainsnak.datavalue);
+  const best = a.filter(x => x.rank === 'preferred');
+  return best.length ? best : a;
+};
+const values = (c, p) => statements(c, p).map(x => x.mainsnak.datavalue.value);
+const ids = (c, p, n) => values(c, p).filter(v => v && v.id).map(v => v.id).slice(0, n);
+const CONNECTIONS = [['P1066', 'Studied under'], ['P184', 'Doctoral adviser'], ['P737', 'Influenced by'], ['P802', 'Taught'], ['P185', 'Doctoral students'], ['P1327', 'Partners and collaborators']];
+const DATED = [['P69', 'Studied at', 'P580'], ['P39', 'Took office:', 'P580'], ['P108', 'Worked for', 'P580'], ['P166', 'Received', 'P585']];
+
+async function wikidata(query) {
+  const j = await jf(WD + 'action=wbgetentities&props=claims|sitelinks&sitefilter=enwikisource&' + query);
+  const key = Object.keys(j.entities || {})[0], e = key && key !== '-1' && j.entities[key];
+  if (!e || !e.claims) return null;
+  const C = e.claims, want = new Set();
+  ['P19', 'P20', 'P27', 'P106', 'P166', 'P800'].forEach(p => ids(C, p, 8).forEach(i => want.add(i)));
+  CONNECTIONS.forEach(x => ids(C, x[0], 6).forEach(i => want.add(i)));
+  DATED.forEach(x => ids(C, x[0], 8).forEach(i => want.add(i)));
+  const L = {}, T = {}, all = [...want];
+  for (let i = 0; i < all.length; i += 50) {
+    try {
+      const l = await jf(WD + 'action=wbgetentities&props=labels|sitelinks&sitefilter=enwiki&languages=en&ids=' + all.slice(i, i + 50).join('|'));
+      for (const x in l.entities) {
+        const n = l.entities[x];
+        L[x] = n.labels && n.labels.en && n.labels.en.value;
+        T[x] = n.sitelinks && n.sitelinks.enwiki && n.sitelinks.enwiki.title;
+      }
+    } catch (err) { /* names for these ids are simply left out */ }
+  }
+  return { id: key, C, L, T, source: e.sitelinks && e.sitelinks.enwikisource && e.sitelinks.enwikisource.title };
+}
+
+/* Small requests start early (on hover or touch). The full article waits until it is needed. */
+const CACHE = new Map();
+function fast(title) {
+  if (CACHE.has(title)) return CACHE.get(title);
+  const T = encodeURIComponent(title);
+  const wp = jf(WPQ + 'prop=extracts|pageprops|pageimages|description&exintro=1&explaintext=1&ppprop=wikibase_item|disambiguation&piprop=thumbnail|name&pithumbsize=480&titles=' + T);
+  const entry = { wp, wd: wikidata('sites=enwiki&normalize=1&titles=' + T).catch(() => null), full: null };
+  wp.catch(() => CACHE.delete(title));
+  CACHE.set(title, entry);
+  if (CACHE.size > 40) CACHE.delete(CACHE.keys().next().value);
+  return entry;
+}
+const fullText = (c, title) => c.full || (c.full = jf(WPQ + 'prop=extracts&explaintext=1&exsectionformat=wiki&titles=' + encodeURIComponent(title))
+  .then(j => ((j.query.pages || [])[0] || {}).extract || '')
+  .catch(e => { c.full = null; throw e; }));
+
+/* ---------- the dialog ---------- */
+function openModal(name, category) {
+  const tok = ++modalToken, title = WIKI_OVERRIDE[name] || name, id = 'reflection-' + tok, rk = 'almanac-reflection:' + name;
+  if (modalBackdrop.classList.contains('hidden')) lastFocus = document.activeElement;
+  modalBackdrop.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  document.querySelector('.site-shell').inert = true;
+  const sk = '<p class="panel-copy skeleton">Loading this story…</p>';
+  const panel = (i, label, cls, body) => '<section class="profile-panel ' + cls + '" id="' + i + '"><h3 class="panel-label">' + label + '</h3><div class="pb">' + (body || '') + '</div></section>';
+  modalBody.setAttribute('aria-labelledby', 'profileTitle');
+  modalBody.innerHTML = '<button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">×</button>'
+    + '<div class="profile-head"><div class="profile-monogram" id="profilePortraitFallback" style="background:' + colorFor(name) + '">' + esc(initials(name)) + '</div>'
+    + '<div><div class="profile-eyebrow">Almanac profile</div><h2 class="modal-name" id="profileTitle">' + esc(name) + '</h2><p class="modal-desc" id="modalDesc">' + esc(category) + '</p><div class="profile-dates" id="dates"></div>'
+    + '<button type="button" class="fav-btn" id="favBtn" aria-pressed="' + isFavourite(name) + '">' + doodle('heart') + '<span>Favourite</span></button></div></div>'
+    + '<p class="editorial-note">Text below is excerpted from Wikipedia. Almanac chooses the headings and does not verify the content.</p>'
+    + '<div class="profile-grid">' + panel('pOrigin', 'Birth and origin', 'full', sk) + panel('pSum', 'Introduction', 'wide', sk) + panel('pGlance', 'Life at a glance', '', sk)
+    + panel('pTime', 'Life timeline', 'full hidden') + TOPICS.map(t => panel(t[0], t[1], 'half hidden')).join('')
+    + panel('pWorks', 'Notable works', 'half hidden') + panel('pStory', 'More of the story', 'full hidden') + panel('pLinks', 'Documented connections', 'full hidden')
+    + panel('pRelated', 'More from this field', 'full hidden') + panel('pRead', 'Further reading and sources', 'full hidden')
+    + '<section class="profile-panel full"><h3 class="panel-label">Your reflection</h3><div class="reflection-box"><label for="' + id + '">What do you think about ' + esc(name) + ' or their ideas?</label><textarea id="' + id + '" maxlength="4000" placeholder="Write a note, a question, or what you agree or disagree with"></textarea><div class="reflection-actions"><small>Saved only in this browser on this device.</small><button type="button" id="saveReflection">Save reflection</button></div><div class="reflection-saved" id="reflectionSaved" aria-live="polite"></div></div></section></div>';
+  const ta = $(id);
+  ta.value = MEM[rk] !== undefined ? MEM[rk] : readStore(rk) || '';
+  $('modalCloseBtn').addEventListener('click', closeModal);
+  $('modalCloseBtn').focus();
+  $('favBtn').addEventListener('click', e => e.currentTarget.setAttribute('aria-pressed', toggleFavourite(name)));
+  $('saveReflection').addEventListener('click', () => {
+    const v = ta.value.trim();
+    MEM[rk] = v;
+    const ok = writeStore(rk, v || null);
+    $('reflectionSaved').textContent = !v ? 'Note cleared.' : ok ? 'Saved on this device.' : 'Your browser would not store this. It is kept until you close the page.';
+    renderJournal();
+  });
+  showRelated(name, category);
+  load(name, title, category, tok).catch(e => {
+    if (tok !== modalToken) return;
+    if (!document.querySelector('#pSum .skeleton')) {
+      document.querySelectorAll('.profile-panel .skeleton').forEach(n => n.closest('.profile-panel').classList.add('hidden'));
+      return;
+    }
+    const ambiguous = e.message === 'ambiguous';
+    put('pSum', '<p class="panel-copy">' + (ambiguous ? 'This name matches several people. Search with a fuller name.' : 'This profile could not be loaded. Check your connection and try again.') + '</p>' + (ambiguous ? '' : '<button class="retry-btn" id="retryBtn" type="button">Try again</button>'));
+    ['pOrigin', 'pGlance'].forEach(hide);
+    const b = $('retryBtn');
+    if (b) b.addEventListener('click', () => openModal(name, category));
   });
 }
 
-const CACHE={};
-const WPQ='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&';
-async function wdFetch(u){
-  const j=await jf(u),k=Object.keys(j.entities||{})[0],e=k&&k!=='-1'&&j.entities[k];if(!e)return null;
-  const C=e.claims||{},g=n=>claim(C,n).filter(v=>v.id).map(v=>v.id),G={bp:g('P19').slice(0,1),dp:g('P20').slice(0,1),co:g('P27').slice(0,2),oc:g('P106').slice(0,3),aw:g('P166'),wk:g('P800').slice(0,8)},L={};
-  const all=[...new Set([].concat(G.bp,G.dp,G.co,G.oc,G.aw.slice(0,6),G.wk))].slice(0,50);
-  if(all.length){try{const l=await jf(WD+'action=wbgetentities&props=labels&languages=en&ids='+all.join('|'));for(const x in l.entities)L[x]=(l.entities[x].labels.en||{}).value}catch(e){}}
-  return{C,G,L};
-}
-// Small requests start together (and early, on hover/touch); the big full-article request waits until it is needed.
-function fast(name,title){
-  if(CACHE[title])return CACHE[title];
-  const T=encodeURIComponent(title),wp=jf(WPQ+'prop=extracts|pageprops|pageimages|description&exintro=1&explaintext=1&ppprop=wikibase_item|disambiguation&piprop=thumbnail&pithumbsize=480&titles='+T);
-  wp.catch(()=>{delete CACHE[title]});
-  return CACHE[title]={wp,wd:wdFetch(WD+'action=wbgetentities&props=claims&sites=enwiki&normalize=1&titles='+T).catch(()=>null),full:null};
-}
-const getFull=(c,title)=>c.full||(c.full=jf(WPQ+'prop=extracts&explaintext=1&exsectionformat=wiki&titles='+encodeURIComponent(title)).then(j=>((j.query.pages||[])[0]||{}).extract||''));
-
-async function load(name,title,category,tok){
-  const live=()=>tok===modalToken,c=fast(name,title);
-  const j=await c.wp;if(!live())return;
-  const p=((j.query||{}).pages||[])[0];
-  if(!p||p.missing||!p.extract)throw new Error('missing');
-  if(p.pageprops&&'disambiguation' in p.pageprops)throw new Error('amb');
-  const lead=p.extract.trim(),fp=getFull(c,title).catch(()=>'');
-
-  // 1) Instant paint: portrait, tagline, summary, attribution
-  if(p.thumbnail){const img=new Image();img.alt='Portrait of '+name;img.className='profile-portrait';img.decoding='async';img.onload=()=>{const f=$('profilePortraitFallback');if(live()&&f)f.replaceWith(img)};img.src=p.thumbnail.source}
-  if(p.description)$('modalDesc').textContent=p.description;
-  const [head,rest]=cut(lead.replace(/\s*\([^()]*(?:\d{4}\s*[–—-]\s*|born\s+)[^()]*\d{4}[^()]*\)/,''),480),told=sents(rest).filter(s=>/\b(influen|legacy|impact|regarded|pioneer|revolutioni[sz]|transformed|considered (one of|the|to be)|greatest|most (important|influential))/i.test(s)),impA=cut(told.join(' ')||rest,520)[0];
-  put('pSum',para(head));if(impA)put('pImp',para(impA));
-  $('profileSource').innerHTML='Text from <a href="https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))+'" target="_blank" rel="noopener">Wikipedia</a> and facts from Wikidata, shared under CC BY-SA 4.0.';
-
-  // 2) Life facts (already loading in parallel)
-  let d=await c.wd;const qid=p.pageprops&&p.pageprops.wikibase_item;
-  if(!d&&qid){try{d=await wdFetch(WD+'action=wbgetentities&props=claims&ids='+qid)}catch(e){}}
-  if(!live())return;
-  const C=d?d.C:{},G=d?d.G:{bp:[],dp:[],co:[],oc:[],aw:[],wk:[]},L=d?d.L:{},lb=a=>a.map(i=>L[i]).filter(Boolean);
-  let born=fmt(claim(C,'P569')[0]),died=fmt(claim(C,'P570')[0]);
-  if(!born){const D='(\\d{1,2} [A-Z][a-z]+ \\d{4}|[A-Z][a-z]+ \\d{1,2}, \\d{4}|\\d{4})',m=(lead.slice(0,400).match(/\(([^()]*)\)/)||[])[1]||'',r=m.match(new RegExp(D+'\\s*[–—-]\\s*'+D)),b=m.match(new RegExp('born\\s+'+D,'i'));if(r){born=r[1];died=died||r[2]}else if(b)born=b[1]}
-  $('dates').innerHTML=(born?'<span class="date-chip">Born '+esc(born)+'</span>':'')+(died?'<span class="date-chip">Died '+esc(died)+'</span>':'');
-  const row=(k,v)=>v?'<li><strong>'+k+'</strong>'+esc(v)+'</li>':'',aw=[...new Set(lb(G.aw.slice(0,12)))].slice(0,3);
-  const org=row('Birthplace',lb(G.bp)[0])+row('Born',born)+row('Citizenship',lb(G.co).join(', '));
-  org?put('pOrigin','<ul class="fact-list origin">'+org+'</ul>'):hide('pOrigin');
-  const gl=row('Died',[died,lb(G.dp)[0]].filter(Boolean).join(' · '))+row('Known as',lb(G.oc).join(', '))+row('Honours',G.aw.length?G.aw.length+' recorded award'+(G.aw.length>1?'s':'')+(aw.length?', including '+aw.join(', '):''):'')+row('Field',CATEGORIES.includes(category)?category:'');
-  gl?put('pGlance','<ul class="fact-list">'+gl+'</ul>'):hide('pGlance');
-  const showWorks=(w,l)=>{put('pWorks','<div class="work-chips">'+w.map(x=>'<span class="work-chip">'+esc(smart(x))+'</span>').join('')+'</div>');$('pWorks').querySelector('.pl').textContent=l};
-  let works=lb(G.wk);if(works.length)showWorks(works,'Notable works');
-
-  // 3) Full article arrives last and only fills what is still missing
-  const S=parse(await fp||'');if(!live())return;
-  const imp=sec(S,/^(legacy|impact|influence|cultural impact|public image|reception|recognition|legacy and impact)/i);
-  if(!impA){if(imp)put('pImp',para(cut(imp,520)[0]));else hide('pImp')}
-  if(!works.length){
-    works=sec(S,/^(selected |notable |major )?(works|publications|discography|filmography|bibliography|inventions)/i).split('\n').map(x=>x.trim()).filter(x=>x.length>2&&x.length<72&&!/\.$/.test(x)&&!/^\d+$/.test(x)).slice(0,8);
-    if(works.length)showWorks(works,'Notable works');else if(G.aw.length)showWorks([...new Set(lb(G.aw.slice(0,12)))].slice(0,6),'Honours & awards');else hide('pWorks');
+function showRelated(name, category) {
+  const pool = PEOPLE.filter(p => p[1] === category && p[0] !== name);
+  if (!pool.length) return;
+  const picks = [];
+  while (picks.length < Math.min(5, pool.length)) {
+    const p = pool[Math.floor(Math.random() * pool.length)];
+    if (!picks.includes(p)) picks.push(p);
   }
-  let vt=sec(S,/(views|beliefs|philosoph|ideolog|political|religio|thought|ideas|activis|humanitarian|advocacy|principles|approach)/i),vl='Views & ideas';
-  if(!vt){vt=sec(S,/^(career|work|research|scientific|professional)/i);vl='Career & work'}
-  if(!vt){vt=sec(S,/^(early life|early years|personal life|background|life)/i);vl='Life story'}
-  if(vt){put('pViews',para(cut(vt,520)[0]));$('pViews').querySelector('.pl').textContent=vl}else hide('pViews');
-  let cur=null;const top=[];
-  S.forEach(s=>{if(s.l===2){cur=SKIP.test(s.t)?null:{t:s.t,b:s.b};if(cur)top.push(cur)}else if(s.l>2&&cur&&s.b)cur.b+='\n\n###'+s.t+'###\n\n'+s.b});
-  const parts=top.filter(x=>x.b.length>80).slice(0,14);
-  if(parts.length){$('story').innerHTML=parts.map(x=>'<details><summary>'+esc(x.t)+'</summary><div>'+para(x.b)+'</div></details>').join('');$('pStory').classList.remove('hidden')}
+  put('pRelated', '<p class="panel-note">Picked at random from ' + esc(category) + ' in this collection.</p><div class="work-chips">' + picks.map(p => personChip(p[0], p[0], p[1])).join('') + '</div>');
 }
-function closeModal(){
-  modalToken++;modalBackdrop.classList.add('hidden');modalBody.innerHTML='';document.body.style.overflow='';document.querySelector('.site-shell').inert=false;
-  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+const personChip = (label, title, category) => '<button type="button" class="work-chip person-chip" data-name="' + esc(title) + '" data-cat="' + esc(category) + '">' + esc(label) + '</button>';
+modalBody.addEventListener('click', e => {
+  const chip = e.target.closest('.person-chip');
+  if (!chip) return;
+  openPerson(chip.dataset.name, chip.dataset.cat, null, e.detail === 0);
+  modalBody.scrollTop = 0;
+});
+
+async function load(name, title, category, tok) {
+  const live = () => tok === modalToken, c = fast(title);
+  const j = await c.wp;
+  if (!live()) return;
+  const p = ((j.query || {}).pages || [])[0];
+  if (!p || p.missing || !p.extract) throw new Error('missing');
+  if (p.pageprops && 'disambiguation' in p.pageprops) throw new Error('ambiguous');
+  const lead = p.extract.trim(), full = fullText(c, title).catch(() => '');
+
+  if (p.thumbnail) {
+    const img = new Image();
+    img.alt = 'Portrait of ' + name;
+    img.className = 'profile-portrait';
+    img.decoding = 'async';
+    img.onload = () => { const f = $('profilePortraitFallback'); if (live() && f) f.replaceWith(img); };
+    img.src = p.thumbnail.source;
+  }
+  if (p.description) $('modalDesc').textContent = p.description;
+  put('pSum', para(cut(lead, 900)));
+
+  let d = await c.wd;
+  const qid = p.pageprops && p.pageprops.wikibase_item;
+  if (!d && qid) { try { d = await wikidata('ids=' + encodeURIComponent(qid)); } catch (e) { /* facts stay hidden */ } }
+  if (!live()) return;
+  const works = d ? showFacts(d, category) : (hide('pOrigin'), hide('pGlance'), []);
+  showReading(p, d);
+
+  const S = sections(await full || '');
+  if (!live()) return;
+  const used = new Set();
+  const excerpt = s => {
+    const first = cut(s.b.split('\n\n###')[0] || s.b, 700);
+    return (first.startsWith('###') ? '' : para(first)) + '<details class="more-text"><summary>Read all of “' + esc(s.t) + '”</summary><div>' + para(s.b) + '</div></details>';
+  };
+  TOPICS.forEach(([pid, , re]) => {
+    const s = S.find(x => !used.has(x) && re.test(x.t));
+    if (s) { used.add(s); put(pid, excerpt(s)); }
+  });
+  if (!works.length) {
+    const s = S.find(x => !used.has(x) && /^(selected |notable |major )?(works|publications|discography|filmography|bibliography|inventions)/i.test(x.t));
+    if (s) { used.add(s); put('pWorks', excerpt(s)); }
+  }
+  const rest = S.filter(x => !used.has(x)).slice(0, 12);
+  if (rest.length) put('pStory', '<div class="story">' + rest.map(x => '<details><summary>' + esc(x.t) + '</summary><div>' + para(x.b) + '</div></details>').join('') + '</div>');
 }
+
+/* Fills every panel that comes from Wikidata. Returns the named works, if any. */
+function showFacts(d, category) {
+  const { C, L, T } = d, label = a => [...new Set(a.map(i => L[i]).filter(Boolean))];
+  const born = fmt(values(C, 'P569')[0]), died = fmt(values(C, 'P570')[0]);
+  const birthplace = label(ids(C, 'P19', 1))[0];
+  $('dates').innerHTML = (born ? '<span class="date-chip">Born ' + esc(born) + '</span>' : '') + (died ? '<span class="date-chip">Died ' + esc(died) + '</span>' : '');
+  const row = (k, v) => v ? '<li><strong>' + k + '</strong>' + esc(v) + '</li>' : '';
+  const origin = row('Birthplace', birthplace) + row('Born', born) + row('Citizenship', label(ids(C, 'P27', 2)).join(', '));
+  if (origin) put('pOrigin', '<ul class="fact-list origin">' + origin + '</ul>'); else hide('pOrigin');
+  const awards = label(ids(C, 'P166', 8)).slice(0, 3), total = values(C, 'P166').length;
+  const glance = row('Died', [died, label(ids(C, 'P20', 1))[0]].filter(Boolean).join(', '))
+    + row('Known as', label(ids(C, 'P106', 3)).join(', '))
+    + row('Honours', total && awards.length ? total + ' recorded, including ' + awards.join(', ') : '')
+    + row('Field', CATEGORIES.includes(category) ? category : '');
+  if (glance) put('pGlance', '<ul class="fact-list">' + glance + '</ul>'); else hide('pGlance');
+
+  const events = [];
+  const add = (v, text) => { const y = year(v); if (y !== null && text) events.push({ y, when: fmt(v), text }); };
+  add(values(C, 'P569')[0], 'Born' + (birthplace ? ' in ' + birthplace : ''));
+  DATED.forEach(([prop, verb, qualifier]) => statements(C, prop).forEach(s => {
+    const q = s.qualifiers && s.qualifiers[qualifier] && s.qualifiers[qualifier][0].datavalue;
+    const what = s.mainsnak.datavalue.value.id && L[s.mainsnak.datavalue.value.id];
+    if (q && what) add(q.value, verb + ' ' + what);
+  }));
+  add(values(C, 'P570')[0], 'Died');
+  events.sort((a, b) => a.y - b.y);
+  if (events.length > 2) put('pTime', '<p class="panel-note">Only events that Wikidata records with a date.</p><ol class="timeline">' + events.slice(0, 18).map(e => '<li><time>' + esc(e.when) + '</time><span>' + esc(e.text) + '</span></li>').join('') + '</ol>');
+
+  const links = CONNECTIONS.map(([prop, heading]) => {
+    const people = ids(C, prop, 6).filter(i => L[i]);
+    if (!people.length) return '';
+    return '<li><strong>' + heading + '</strong><div class="work-chips">' + people.map(i => T[i] ? personChip(L[i], T[i], 'Connection') : '<span class="work-chip">' + esc(L[i]) + '</span>').join('') + '</div></li>';
+  }).join('');
+  if (links) put('pLinks', '<p class="panel-note">As recorded in Wikidata. Missing links do not mean there were none.</p><ul class="link-list">' + links + '</ul>');
+
+  const works = label(ids(C, 'P800', 8));
+  if (works.length) put('pWorks', '<div class="work-chips">' + works.map(w => '<span class="work-chip">' + esc(smart(w)) + '</span>').join('') + '</div>');
+  return works;
+}
+
+function showReading(p, d) {
+  const page = (host, t) => 'https://' + host + '/wiki/' + encodeURIComponent(t.replace(/ /g, '_'));
+  const a = (url, text) => '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + text + '</a></li>';
+  let out = a(page('en.wikipedia.org', p.title), 'Wikipedia article (text under CC BY-SA 4.0)');
+  if (d) {
+    out += a(page('www.wikidata.org', d.id), 'Wikidata record (facts under CC0)');
+    const site = values(d.C, 'P856')[0];
+    if (typeof site === 'string' && /^https:\/\//i.test(site)) out += a(site, 'Official website listed in Wikidata');
+    if (d.source) out += a(page('en.wikisource.org', d.source), 'Writings on Wikisource');
+  }
+  if (p.pageimage) out += a(page('en.wikipedia.org', 'File:' + p.pageimage), 'Portrait: author and licence');
+  put('pRead', '<ul class="reading">' + out + '</ul>');
+}
+
+function closeModal() {
+  modalToken++;
+  modalBackdrop.classList.add('hidden');
+  modalBody.innerHTML = '';
+  document.body.style.overflow = '';
+  document.querySelector('.site-shell').inert = false;
+  renderJournal();
+  if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+}
+
+/* Keep Tab inside the dialog, including in browsers without the inert attribute. */
+modalBackdrop.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const items = [...modalBody.querySelectorAll('button, a[href], textarea, summary')].filter(x => x.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1], at = document.activeElement;
+  if (e.shiftKey && (at === first || at === modalBody)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+});
+
+/* ---------- history and birthplaces ----------
+   Loaded only when asked: Wikipedia gives each name its Wikidata id, then one query per
+   group returns birth year, birthplace and country. The result is kept for 30 days. */
+const SPARQL = 'https://query.wikidata.org/sparql?format=json&query=';
+const ERAS = [['Before 500', -Infinity, 500], ['500 to 1499', 500, 1500], ['1500 to 1799', 1500, 1800], ['1800s', 1800, 1900], ['1900 to 1949', 1900, 1950], ['1950 onwards', 1950, Infinity]];
+
+(function () {
+  const KEY = 'almanac-facts-v1', box = document.getElementById('exploreBody'), status = document.getElementById('historyStatus');
+  const start = document.getElementById('historyBtn'), tabs = document.getElementById('historyTabs');
+  let facts = null, view = 'era', choice = null, shown = 0, busy = false;
+
+  try {
+    const saved = JSON.parse(readStore(KEY) || 'null');
+    if (saved && Date.now() - saved.at < 30 * 864e5 && saved.count === PEOPLE.length) facts = saved.data;
+  } catch (e) { facts = null; }
+
+  async function gather() {
+    const titles = PEOPLE.map(p => WIKI_OVERRIDE[p[0]] || p[0]), byId = new Map(), out = {};
+    let failed = 0;
+    for (let i = 0; i < titles.length; i += 50) {
+      status.textContent = 'Step 1 of 2: matching names, ' + Math.min(i + 50, titles.length) + ' of ' + titles.length;
+      try {
+        const batch = titles.slice(i, i + 50);
+        const q = (await jf(WPQ + 'prop=pageprops&ppprop=wikibase_item&titles=' + encodeURIComponent(batch.join('|')))).query || {};
+        const hop = new Map((q.normalized || []).concat(q.redirects || []).map(x => [x.from, x.to]));
+        const id = new Map((q.pages || []).map(p => [p.title, p.pageprops && p.pageprops.wikibase_item]));
+        batch.forEach((title, k) => {
+          let t = title;
+          for (let n = 0; n < 3 && hop.has(t); n++) t = hop.get(t);
+          if (/^Q\d+$/.test(id.get(t) || '')) byId.set(id.get(t), PEOPLE[i + k][0]);
+        });
+      } catch (e) { failed++; }
+    }
+    const all = [...byId.keys()];
+    for (let i = 0; i < all.length; i += 150) {
+      status.textContent = 'Step 2 of 2: reading dates and places, ' + Math.min(i + 150, all.length) + ' of ' + all.length;
+      const query = 'SELECT ?p ?born ?place ?country WHERE { VALUES ?p { ' + all.slice(i, i + 150).map(x => 'wd:' + x).join(' ') + ' } '
+        + 'OPTIONAL { ?p wdt:P569 ?born } OPTIONAL { ?p wdt:P19 ?b . ?b rdfs:label ?place FILTER(LANG(?place) = "en") '
+        + 'OPTIONAL { ?b wdt:P17 ?c . ?c rdfs:label ?country FILTER(LANG(?country) = "en") } } }';
+      try {
+        (await jf(SPARQL + encodeURIComponent(query))).results.bindings.forEach(r => {
+          const name = byId.get(r.p.value.split('/').pop());
+          if (!name || out[name]) return;
+          const m = r.born && /^(-?\d+)-/.exec(r.born.value);
+          out[name] = [m ? +m[1] : null, r.place ? r.place.value : '', r.country ? r.country.value : ''];
+        });
+      } catch (e) { failed++; }
+    }
+    return { out, failed };
+  }
+
+  function groups() {
+    const list = [];
+    if (view === 'era') {
+      ERAS.forEach(([label, from, to]) => {
+        const people = PEOPLE.filter(p => facts[p[0]] && facts[p[0]][0] !== null && facts[p[0]][0] >= from && facts[p[0]][0] < to)
+          .sort((a, b) => facts[a[0]][0] - facts[b[0]][0]);
+        if (people.length) list.push({ label, people });
+      });
+    } else {
+      const by = new Map();
+      PEOPLE.forEach(p => {
+        const c = facts[p[0]] && facts[p[0]][2];
+        if (!c) return;
+        if (!by.has(c)) by.set(c, []);
+        by.get(c).push(p);
+      });
+      [...by].sort((a, b) => b[1].length - a[1].length).forEach(([label, people]) => list.push({ label, people: people.sort((a, b) => a[0].localeCompare(b[0])) }));
+    }
+    return list;
+  }
+  const detail = p => {
+    const [y, place] = facts[p[0]];
+    return view === 'era' ? 'Born ' + (y < 0 ? -y + ' BCE' : y) : place;
+  };
+  function people(group, from) {
+    return group.people.slice(from, from + 24).map(p => '<li>' + personChip(p[0], p[0], p[1]) + '<small>' + esc(detail(p)) + '</small></li>').join('');
+  }
+
+  function render() {
+    const list = groups(), most = Math.max(...list.map(g => g.people.length), 1);
+    const group = list.find(g => g.label === choice) || list[0];
+    if (!group) { box.innerHTML = '<p class="muted">No dates or places came back. Try loading again.</p>'; return; }
+    choice = group.label;
+    shown = Math.min(24, group.people.length);
+    const placed = list.reduce((n, g) => n + g.people.length, 0);
+    box.innerHTML = '<p class="panel-note">' + placed + ' of ' + PEOPLE.length + ' names placed, from Wikidata. '
+      + (view === 'era' ? 'The period boundaries are Almanac’s own.' : 'Countries are those Wikidata links to the birthplace, often the present-day state rather than the one that existed then.') + '</p>'
+      + '<div class="bars" role="group" aria-label="' + (view === 'era' ? 'Periods' : 'Countries') + '">'
+      + list.map(g => '<button type="button" class="bar" data-group="' + esc(g.label) + '" aria-pressed="' + (g === group) + '"><span>' + esc(g.label) + '</span><i style="width:' + (g.people.length / most * 100).toFixed(1) + '%"></i><b>' + g.people.length + '</b></button>').join('')
+      + '</div><div class="group-people"><h3 tabindex="-1" id="groupTitle">' + esc(group.label) + '</h3><ul class="people-list">' + people(group, 0) + '</ul>'
+      + (shown < group.people.length ? '<button type="button" class="secondary-btn" id="groupMore">Show more</button>' : '') + '</div>';
+  }
+
+  async function load() {
+    if (busy) return;
+    busy = true;
+    start.disabled = true;
+    status.textContent = 'Starting…';
+    const { out, failed } = await gather();
+    busy = false;
+    start.disabled = false;
+    if (!Object.keys(out).length) {
+      status.textContent = 'The history data could not be loaded. Check your connection and try again.';
+      return;
+    }
+    facts = out;
+    status.textContent = failed ? 'Some groups failed to load, so this view is incomplete.' : '';
+    if (failed) start.textContent = 'Load the missing names';
+    else { start.classList.add('hidden'); writeStore(KEY, JSON.stringify({ at: Date.now(), count: PEOPLE.length, data: facts })); }
+    tabs.classList.remove('hidden');
+    render();
+  }
+
+  start.addEventListener('click', load);
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    view = b.dataset.view;
+    choice = null;
+    tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  });
+  box.addEventListener('click', e => {
+    const bar = e.target.closest('.bar'), chip = e.target.closest('.person-chip');
+    if (bar) {
+      choice = bar.dataset.group;
+      render();
+      document.getElementById('groupTitle').focus({ preventScroll: true });
+    } else if (chip) openPerson(chip.dataset.name, chip.dataset.cat, chip, e.detail === 0);
+    else if (e.target.id === 'groupMore') {
+      const group = groups().find(g => g.label === choice);
+      box.querySelector('.people-list').insertAdjacentHTML('beforeend', people(group, shown));
+      shown += 24;
+      if (shown >= group.people.length) e.target.remove();
+    }
+  });
+  if (facts) { start.classList.add('hidden'); tabs.classList.remove('hidden'); render(); }
+})();
 
 
 modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
@@ -662,7 +1205,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalBack
 function wireCards(root) {
   const card = e => e.target.closest && e.target.closest('.card');
   root.addEventListener('click', e => { const c = card(e); if (c) openPerson(c.dataset.name, c.dataset.cat, c, e.detail === 0); });
-  const warm = e => { const c = card(e); if (c && !c.__w) { c.__w = 1; const n = c.dataset.name; fast(n, WIKI_OVERRIDE[n] || n); } };
+  const warm = e => { const c = card(e); if (c && !c.__w) { c.__w = 1; const n = c.dataset.name; fast(WIKI_OVERRIDE[n] || n); } };
   root.addEventListener('pointerover', warm);
   root.addEventListener('touchstart', warm, { passive: true });
   root.addEventListener('focusin', warm);
@@ -693,8 +1236,25 @@ addEventListener('resize', () => { if (arcSize() !== lastSize) { lastSize = arcS
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 (function () {
   const cv = document.getElementById('orrery'), label = document.getElementById('orreryLabel');
-  const ctx = cv.getContext('2d');
-  if (!ctx) return;
+  const ctx = cv.getContext && cv.getContext('2d');
+  if (!ctx) {
+    const list = document.getElementById('orreryFallback');
+    cv.classList.add('hidden');
+    label.classList.add('hidden');
+    list.classList.remove('hidden');
+    CATEGORIES.slice(1).forEach(f => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'work-chip';
+      b.textContent = f;
+      b.addEventListener('click', () => {
+        catRow.querySelector('[data-cat="' + f + '"]').click();
+        document.getElementById('explore').scrollIntoView();
+      });
+      list.appendChild(b);
+    });
+    return;
+  }
   const openBtn = document.getElementById('orreryOpen');
   const idle = label.innerHTML, fields = CATEGORIES.slice(1);
   const rings = fields.map(f => PEOPLE.filter(p => p[1] === f));
@@ -835,6 +1395,7 @@ wireCards(grid);
 wireCards(arc);
 renderArc();
 renderCurated();
+renderJournal();
 
 </script>
 </body>

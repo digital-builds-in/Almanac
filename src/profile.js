@@ -1,113 +1,317 @@
-const MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const WD='https://www.wikidata.org/w/api.php?format=json&origin=*&';
-const SKIP=/^(see also|references|notes|notes and references|footnotes|external links|further reading|sources|citations|bibliography|explanatory notes)$/i;
-const MEM={};let modalToken=0,lastFocus=null;
-const $=id=>document.getElementById(id);
-const smart=s=>s.replace(/(^|[\s(\[—–])"/g,'$1“').replace(/"/g,'”').replace(/(^|[\s(\[—–])'/g,'$1‘').replace(/'/g,'’');
-const para=t=>t.replace(/E = mc2\b/g,'E = mc²').split(/\n{2,}/).map(p=>p.trim()).filter(Boolean).map(p=>p.startsWith('###')?'<h4>'+esc(smart(p.slice(3,-3)))+'</h4>':'<p class="panel-copy">'+esc(smart(p)).replace(/\n/g,'<br>')+'</p>').join('');
-const put=(i,h)=>{const e=$(i);if(e)e.querySelector('.pb').innerHTML=h};
-const hide=i=>{const e=$(i);if(e)e.classList.add('hidden')};
-const jf=u=>{const c=new AbortController();setTimeout(()=>c.abort(),15000);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http');return r.json()})};
-function sents(t){const p=t.replace(/\s+/g,' ').trim().split(/(?<=[.!?]["”']?)\s+(?=[A-Z“"])/),o=[];p.forEach(s=>{if(o.length&&/(\b[A-Z]|\b(?:Dr|Mr|Mrs|Ms|St|Jr|Sr|Mt|vs|No))\.["”']?$/.test(o[o.length-1]))o[o.length-1]+=' '+s;else o.push(s)});return o}
-function cut(t,max){const s=sents(t);let i=0,n=0;while(i<s.length&&(i===0||n+s[i].length<=max)){n+=s[i].length+1;i++}return[s.slice(0,i).join(' '),s.slice(i).join(' ')]}
-function parse(txt){const re=/^(={2,4})\s*(.+?)\s*\1\s*$/gm,S=[{t:'',l:1,b:''}];let last=0,m,cur=S[0];while((m=re.exec(txt))){cur.b=txt.slice(last,m.index).trim();cur={t:m[2],l:m[1].length,b:''};S.push(cur);last=re.lastIndex}cur.b=txt.slice(last).trim();return S}
-function sec(S,re){const i=S.findIndex(s=>s.l>1&&re.test(s.t));if(i<0)return'';let b=S[i].b;for(let j=i+1;b.length<80&&j<S.length&&S[j].l>S[i].l;j++)b+=(b?'\n\n':'')+S[j].b;return b}
-function fmt(v){const m=v&&/^([+-])(\d+)-(\d\d)-(\d\d)/.exec(v.time||'');if(!m)return'';const y=(+m[2])+(m[1]==='-'?' BCE':''),p=v.precision;return p>=11?(+m[4])+' '+MO[m[3]-1]+' '+y:p===10?MO[m[3]-1]+' '+y:p===9?y:'c. '+y}
-const claim=(c,p)=>{const a=(c[p]||[]).filter(x=>x.rank!=='deprecated'&&x.mainsnak&&x.mainsnak.datavalue),f=a.filter(x=>x.rank==='preferred');return(f.length?f:a).map(x=>x.mainsnak.datavalue.value)};
+/* ---------- profile dialog ----------
+   Text comes from Wikipedia and facts from Wikidata. Nothing here is written by Almanac
+   except section headings, and everything fetched is escaped before it reaches the page. */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WD = 'https://www.wikidata.org/w/api.php?format=json&origin=*&';
+const WPQ = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&';
+const SKIP = /^(see also|references|notes|notes and references|footnotes|external links|further reading|sources|citations|bibliography|explanatory notes|works cited|gallery)$/i;
+/* Panels filled from matching article headings, in reading order. Each heading is used once. */
+const TOPICS = [
+  ['pEarly', 'Early life and education', /^(early (life|years)|childhood|youth|education|background|biography)/i],
+  ['pAchieve', 'Achievements and recognition', /(achievement|awards|honou?rs|accolades|recognition|records)/i],
+  ['pContrib', 'Contributions', /(contribution|research|discover|invention|scientific (work|career)|mathematic)/i],
+  ['pIdeas', 'Ideas and worldview', /(views|beliefs|philosoph|ideolog|political (position|thought)|religio|thought|ideas|advocacy|activism)/i],
+  ['pContext', 'Historical context', /(historical (context|background)|times|era)$/i],
+  ['pHard', 'Challenges and controversies', /(controvers|criticism|challenges|allegation|legal issues|arrest|imprisonment|persecution)/i],
+  ['pLegacy', 'Legacy and influence', /(legacy|impact|influence|in popular culture|cultural depictions|commemoration)/i]
+];
+const MEM = {};
+let modalToken = 0, lastFocus = null;
+const $ = id => document.getElementById(id);
 
-function openModal(name,category){
-  const tok=++modalToken,title=WIKI_OVERRIDE[name]||name,id='reflection-'+tok,rk='almanac-reflection:'+name;
-  lastFocus=document.activeElement;
-  modalBackdrop.classList.remove('hidden');document.body.style.overflow='hidden';document.querySelector('.site-shell').inert=true;
-  const sk='<p class="panel-copy skeleton">Loading this story…</p>';
-  const panel=(i,l,b,c)=>'<section class="profile-panel '+(c||'')+'" id="'+i+'"><h3 class="panel-label"><span class="pl">'+l+'</span></h3><div class="pb">'+b+'</div></section>';
-  modalBody.setAttribute('aria-labelledby','profileTitle');
-  modalBody.innerHTML='<button class="modal-close" id="modalCloseBtn" aria-label="Close">×</button>'
-    +'<div class="profile-head"><div class="profile-monogram" id="profilePortraitFallback" style="background:'+colorFor(name)+'">'+esc(initials(name))+'</div>'
-    +'<div><div class="profile-eyebrow">Almanac · profile dossier</div><h2 class="modal-name profile-name" id="profileTitle">'+esc(name)+'</h2><p class="modal-desc" id="modalDesc">'+esc(category)+'</p><div class="profile-dates" id="dates"></div></div></div>'
-    +'<div class="profile-grid">'+panel('pOrigin','Origin',sk,'full')+panel('pSum','Significance & summary',sk,'wide')+panel('pImp','Impact',sk)+panel('pWorks','Notable works',sk)+panel('pViews','Views & ideas',sk)+panel('pGlance','Life at a glance',sk)
-    +panel('pStory','The full story','<div class="story" id="story"></div>','full hidden')
-    +'<section class="profile-panel full"><h3 class="panel-label">Your reflection</h3><div class="reflection-box"><label for="'+id+'">What do you think about '+esc(name)+' or their ideas?</label><textarea id="'+id+'" placeholder="Share your view, question their ideas, or note what you agree or disagree with…"></textarea><div class="reflection-actions"><small>Stays on this device. It is never sent anywhere.</small><button type="button" id="saveReflection">Save reflection</button></div><div class="reflection-saved" id="reflectionSaved" aria-live="polite"></div></div></section></div>'
-    +'<div class="profile-source" id="profileSource"></div>';
-  const ta=$(id);try{ta.value=localStorage.getItem(rk)||MEM[rk]||''}catch(e){ta.value=MEM[rk]||''}
-  $('modalCloseBtn').addEventListener('click',closeModal);$('modalCloseBtn').focus();
-  $('saveReflection').addEventListener('click',()=>{const v=ta.value.trim();let ok=true;MEM[rk]=v;try{localStorage.setItem(rk,v)}catch(e){ok=false}$('reflectionSaved').textContent=v?(ok?'Saved on this device.':'Saved until you close this page.'):'Write a thought first, then save it.'});
-  load(name,title,category,tok).catch(e=>{
-    if(tok!==modalToken)return;
-    if(!document.querySelector('#pSum .skeleton')){document.querySelectorAll('.profile-panel .skeleton').forEach(n=>n.closest('.profile-panel').classList.add('hidden'));return}
-    const amb=e.message==='amb';
-    put('pSum','<p class="panel-copy">'+(amb?'This name matches several people. Try searching with a fuller name.':'We couldn’t load this profile. Check your connection, then try again.')+'</p>'+(amb?'':'<button class="retry-btn" id="retryBtn" type="button">Try again</button>'));
-    ['pOrigin','pImp','pWorks','pViews','pGlance'].forEach(hide);const b=$('retryBtn');if(b)b.onclick=()=>openModal(name,category);
+const smart = s => s.replace(/(^|[\s(\[—–])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(\[—–])'/g, '$1‘').replace(/'/g, '’');
+const para = t => t.replace(/E = mc2\b/g, 'E = mc²').split(/\n{2,}/).map(p => p.trim()).filter(Boolean)
+  .map(p => p.startsWith('###') ? '<h4>' + esc(smart(p.slice(3, -3))) + '</h4>' : '<p class="panel-copy">' + esc(smart(p)).replace(/\n/g, '<br>') + '</p>').join('');
+const put = (i, h) => { const e = $(i); if (e) { e.querySelector('.pb').innerHTML = h; e.classList.remove('hidden'); } };
+const hide = i => { const e = $(i); if (e) e.classList.add('hidden'); };
+
+/* One fetch helper: a time limit on every request, and an error for any bad status. */
+function jf(u) {
+  const c = new AbortController(), timer = setTimeout(() => c.abort(), 15000);
+  return fetch(u, { signal: c.signal })
+    .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .finally(() => clearTimeout(timer));
+}
+
+function sents(t) {
+  const parts = t.replace(/\s+/g, ' ').trim().split(/(?<=[.!?]["”']?)\s+(?=[A-Z“"])/), out = [];
+  parts.forEach(s => {
+    if (out.length && /(\b[A-Z]|\b(?:Dr|Mr|Mrs|Ms|St|Jr|Sr|Mt|vs|No))\.["”']?$/.test(out[out.length - 1])) out[out.length - 1] += ' ' + s;
+    else out.push(s);
+  });
+  return out;
+}
+function cut(t, max) {
+  const s = sents(t);
+  let i = 0, n = 0;
+  while (i < s.length && (i === 0 || n + s[i].length <= max)) { n += s[i].length + 1; i++; }
+  return s.slice(0, i).join(' ');
+}
+/* Split a plain-text article into top-level sections, folding sub-headings into their parent. */
+function sections(txt) {
+  const re = /^(={2,4})\s*(.+?)\s*\1\s*$/gm, all = [{ t: '', l: 1, b: '' }];
+  let last = 0, m, cur = all[0];
+  while ((m = re.exec(txt))) {
+    cur.b = txt.slice(last, m.index).trim();
+    cur = { t: m[2], l: m[1].length, b: '' };
+    all.push(cur);
+    last = re.lastIndex;
+  }
+  cur.b = txt.slice(last).trim();
+  const top = [];
+  let parent = null;
+  all.forEach(s => {
+    if (s.l === 2) { parent = SKIP.test(s.t) ? null : { t: s.t, b: s.b }; if (parent) top.push(parent); }
+    else if (s.l > 2 && parent && s.b) parent.b += '\n\n###' + s.t + '###\n\n' + s.b;
+  });
+  return top.filter(x => x.b.length > 80);
+}
+
+/* ---------- Wikidata helpers ---------- */
+function year(v) {
+  const m = v && /^([+-])(\d+)-/.exec(v.time || '');
+  return m ? (m[1] === '-' ? -m[2] : +m[2]) : null;
+}
+/* Respect the recorded precision, so a century is never shown as an exact day. */
+function fmt(v) {
+  const m = v && /^([+-])(\d+)-(\d\d)-(\d\d)/.exec(v.time || '');
+  if (!m) return '';
+  const y = (+m[2]) + (m[1] === '-' ? ' BCE' : ''), p = v.precision;
+  if (p >= 11) return (+m[4]) + ' ' + MONTHS[m[3] - 1] + ' ' + y;
+  if (p === 10) return MONTHS[m[3] - 1] + ' ' + y;
+  if (p === 9) return y;
+  const size = p === 8 ? 'decade' : p === 7 ? 'century' : '';
+  return size ? 'about ' + y + ' (' + size + ' known)' : 'about ' + y;
+}
+const statements = (c, p) => {
+  const a = (c[p] || []).filter(x => x.rank !== 'deprecated' && x.mainsnak && x.mainsnak.datavalue);
+  const best = a.filter(x => x.rank === 'preferred');
+  return best.length ? best : a;
+};
+const values = (c, p) => statements(c, p).map(x => x.mainsnak.datavalue.value);
+const ids = (c, p, n) => values(c, p).filter(v => v && v.id).map(v => v.id).slice(0, n);
+const CONNECTIONS = [['P1066', 'Studied under'], ['P184', 'Doctoral adviser'], ['P737', 'Influenced by'], ['P802', 'Taught'], ['P185', 'Doctoral students'], ['P1327', 'Partners and collaborators']];
+const DATED = [['P69', 'Studied at', 'P580'], ['P39', 'Took office:', 'P580'], ['P108', 'Worked for', 'P580'], ['P166', 'Received', 'P585']];
+
+async function wikidata(query) {
+  const j = await jf(WD + 'action=wbgetentities&props=claims|sitelinks&sitefilter=enwikisource&' + query);
+  const key = Object.keys(j.entities || {})[0], e = key && key !== '-1' && j.entities[key];
+  if (!e || !e.claims) return null;
+  const C = e.claims, want = new Set();
+  ['P19', 'P20', 'P27', 'P106', 'P166', 'P800'].forEach(p => ids(C, p, 8).forEach(i => want.add(i)));
+  CONNECTIONS.forEach(x => ids(C, x[0], 6).forEach(i => want.add(i)));
+  DATED.forEach(x => ids(C, x[0], 8).forEach(i => want.add(i)));
+  const L = {}, T = {}, all = [...want];
+  for (let i = 0; i < all.length; i += 50) {
+    try {
+      const l = await jf(WD + 'action=wbgetentities&props=labels|sitelinks&sitefilter=enwiki&languages=en&ids=' + all.slice(i, i + 50).join('|'));
+      for (const x in l.entities) {
+        const n = l.entities[x];
+        L[x] = n.labels && n.labels.en && n.labels.en.value;
+        T[x] = n.sitelinks && n.sitelinks.enwiki && n.sitelinks.enwiki.title;
+      }
+    } catch (err) { /* names for these ids are simply left out */ }
+  }
+  return { id: key, C, L, T, source: e.sitelinks && e.sitelinks.enwikisource && e.sitelinks.enwikisource.title };
+}
+
+/* Small requests start early (on hover or touch). The full article waits until it is needed. */
+const CACHE = new Map();
+function fast(title) {
+  if (CACHE.has(title)) return CACHE.get(title);
+  const T = encodeURIComponent(title);
+  const wp = jf(WPQ + 'prop=extracts|pageprops|pageimages|description&exintro=1&explaintext=1&ppprop=wikibase_item|disambiguation&piprop=thumbnail|name&pithumbsize=480&titles=' + T);
+  const entry = { wp, wd: wikidata('sites=enwiki&normalize=1&titles=' + T).catch(() => null), full: null };
+  wp.catch(() => CACHE.delete(title));
+  CACHE.set(title, entry);
+  if (CACHE.size > 40) CACHE.delete(CACHE.keys().next().value);
+  return entry;
+}
+const fullText = (c, title) => c.full || (c.full = jf(WPQ + 'prop=extracts&explaintext=1&exsectionformat=wiki&titles=' + encodeURIComponent(title))
+  .then(j => ((j.query.pages || [])[0] || {}).extract || '')
+  .catch(e => { c.full = null; throw e; }));
+
+/* ---------- the dialog ---------- */
+function openModal(name, category) {
+  const tok = ++modalToken, title = WIKI_OVERRIDE[name] || name, id = 'reflection-' + tok, rk = 'almanac-reflection:' + name;
+  if (modalBackdrop.classList.contains('hidden')) lastFocus = document.activeElement;
+  modalBackdrop.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  document.querySelector('.site-shell').inert = true;
+  const sk = '<p class="panel-copy skeleton">Loading this story…</p>';
+  const panel = (i, label, cls, body) => '<section class="profile-panel ' + cls + '" id="' + i + '"><h3 class="panel-label">' + label + '</h3><div class="pb">' + (body || '') + '</div></section>';
+  modalBody.setAttribute('aria-labelledby', 'profileTitle');
+  modalBody.innerHTML = '<button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">×</button>'
+    + '<div class="profile-head"><div class="profile-monogram" id="profilePortraitFallback" style="background:' + colorFor(name) + '">' + esc(initials(name)) + '</div>'
+    + '<div><div class="profile-eyebrow">Almanac profile</div><h2 class="modal-name" id="profileTitle">' + esc(name) + '</h2><p class="modal-desc" id="modalDesc">' + esc(category) + '</p><div class="profile-dates" id="dates"></div>'
+    + '<button type="button" class="fav-btn" id="favBtn" aria-pressed="' + isFavourite(name) + '">' + doodle('heart') + '<span>Favourite</span></button></div></div>'
+    + '<p class="editorial-note">Text below is excerpted from Wikipedia. Almanac chooses the headings and does not verify the content.</p>'
+    + '<div class="profile-grid">' + panel('pOrigin', 'Birth and origin', 'full', sk) + panel('pSum', 'Introduction', 'wide', sk) + panel('pGlance', 'Life at a glance', '', sk)
+    + panel('pTime', 'Life timeline', 'full hidden') + TOPICS.map(t => panel(t[0], t[1], 'half hidden')).join('')
+    + panel('pWorks', 'Notable works', 'half hidden') + panel('pStory', 'More of the story', 'full hidden') + panel('pLinks', 'Documented connections', 'full hidden')
+    + panel('pRelated', 'More from this field', 'full hidden') + panel('pRead', 'Further reading and sources', 'full hidden')
+    + '<section class="profile-panel full"><h3 class="panel-label">Your reflection</h3><div class="reflection-box"><label for="' + id + '">What do you think about ' + esc(name) + ' or their ideas?</label><textarea id="' + id + '" maxlength="4000" placeholder="Write a note, a question, or what you agree or disagree with"></textarea><div class="reflection-actions"><small>Saved only in this browser on this device.</small><button type="button" id="saveReflection">Save reflection</button></div><div class="reflection-saved" id="reflectionSaved" aria-live="polite"></div></div></section></div>';
+  const ta = $(id);
+  ta.value = MEM[rk] !== undefined ? MEM[rk] : readStore(rk) || '';
+  $('modalCloseBtn').addEventListener('click', closeModal);
+  $('modalCloseBtn').focus();
+  $('favBtn').addEventListener('click', e => e.currentTarget.setAttribute('aria-pressed', toggleFavourite(name)));
+  $('saveReflection').addEventListener('click', () => {
+    const v = ta.value.trim();
+    MEM[rk] = v;
+    const ok = writeStore(rk, v || null);
+    $('reflectionSaved').textContent = !v ? 'Note cleared.' : ok ? 'Saved on this device.' : 'Your browser would not store this. It is kept until you close the page.';
+    renderJournal();
+  });
+  showRelated(name, category);
+  load(name, title, category, tok).catch(e => {
+    if (tok !== modalToken) return;
+    if (!document.querySelector('#pSum .skeleton')) {
+      document.querySelectorAll('.profile-panel .skeleton').forEach(n => n.closest('.profile-panel').classList.add('hidden'));
+      return;
+    }
+    const ambiguous = e.message === 'ambiguous';
+    put('pSum', '<p class="panel-copy">' + (ambiguous ? 'This name matches several people. Search with a fuller name.' : 'This profile could not be loaded. Check your connection and try again.') + '</p>' + (ambiguous ? '' : '<button class="retry-btn" id="retryBtn" type="button">Try again</button>'));
+    ['pOrigin', 'pGlance'].forEach(hide);
+    const b = $('retryBtn');
+    if (b) b.addEventListener('click', () => openModal(name, category));
   });
 }
 
-const CACHE={};
-const WPQ='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&';
-async function wdFetch(u){
-  const j=await jf(u),k=Object.keys(j.entities||{})[0],e=k&&k!=='-1'&&j.entities[k];if(!e)return null;
-  const C=e.claims||{},g=n=>claim(C,n).filter(v=>v.id).map(v=>v.id),G={bp:g('P19').slice(0,1),dp:g('P20').slice(0,1),co:g('P27').slice(0,2),oc:g('P106').slice(0,3),aw:g('P166'),wk:g('P800').slice(0,8)},L={};
-  const all=[...new Set([].concat(G.bp,G.dp,G.co,G.oc,G.aw.slice(0,6),G.wk))].slice(0,50);
-  if(all.length){try{const l=await jf(WD+'action=wbgetentities&props=labels&languages=en&ids='+all.join('|'));for(const x in l.entities)L[x]=(l.entities[x].labels.en||{}).value}catch(e){}}
-  return{C,G,L};
-}
-// Small requests start together (and early, on hover/touch); the big full-article request waits until it is needed.
-function fast(name,title){
-  if(CACHE[title])return CACHE[title];
-  const T=encodeURIComponent(title),wp=jf(WPQ+'prop=extracts|pageprops|pageimages|description&exintro=1&explaintext=1&ppprop=wikibase_item|disambiguation&piprop=thumbnail&pithumbsize=480&titles='+T);
-  wp.catch(()=>{delete CACHE[title]});
-  return CACHE[title]={wp,wd:wdFetch(WD+'action=wbgetentities&props=claims&sites=enwiki&normalize=1&titles='+T).catch(()=>null),full:null};
-}
-const getFull=(c,title)=>c.full||(c.full=jf(WPQ+'prop=extracts&explaintext=1&exsectionformat=wiki&titles='+encodeURIComponent(title)).then(j=>((j.query.pages||[])[0]||{}).extract||''));
-
-async function load(name,title,category,tok){
-  const live=()=>tok===modalToken,c=fast(name,title);
-  const j=await c.wp;if(!live())return;
-  const p=((j.query||{}).pages||[])[0];
-  if(!p||p.missing||!p.extract)throw new Error('missing');
-  if(p.pageprops&&'disambiguation' in p.pageprops)throw new Error('amb');
-  const lead=p.extract.trim(),fp=getFull(c,title).catch(()=>'');
-
-  // 1) Instant paint: portrait, tagline, summary, attribution
-  if(p.thumbnail){const img=new Image();img.alt='Portrait of '+name;img.className='profile-portrait';img.decoding='async';img.onload=()=>{const f=$('profilePortraitFallback');if(live()&&f)f.replaceWith(img)};img.src=p.thumbnail.source}
-  if(p.description)$('modalDesc').textContent=p.description;
-  const [head,rest]=cut(lead.replace(/\s*\([^()]*(?:\d{4}\s*[–—-]\s*|born\s+)[^()]*\d{4}[^()]*\)/,''),480),told=sents(rest).filter(s=>/\b(influen|legacy|impact|regarded|pioneer|revolutioni[sz]|transformed|considered (one of|the|to be)|greatest|most (important|influential))/i.test(s)),impA=cut(told.join(' ')||rest,520)[0];
-  put('pSum',para(head));if(impA)put('pImp',para(impA));
-  $('profileSource').innerHTML='Text from <a href="https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))+'" target="_blank" rel="noopener">Wikipedia</a> and facts from Wikidata, shared under CC BY-SA 4.0.';
-
-  // 2) Life facts (already loading in parallel)
-  let d=await c.wd;const qid=p.pageprops&&p.pageprops.wikibase_item;
-  if(!d&&qid){try{d=await wdFetch(WD+'action=wbgetentities&props=claims&ids='+qid)}catch(e){}}
-  if(!live())return;
-  const C=d?d.C:{},G=d?d.G:{bp:[],dp:[],co:[],oc:[],aw:[],wk:[]},L=d?d.L:{},lb=a=>a.map(i=>L[i]).filter(Boolean);
-  let born=fmt(claim(C,'P569')[0]),died=fmt(claim(C,'P570')[0]);
-  if(!born){const D='(\\d{1,2} [A-Z][a-z]+ \\d{4}|[A-Z][a-z]+ \\d{1,2}, \\d{4}|\\d{4})',m=(lead.slice(0,400).match(/\(([^()]*)\)/)||[])[1]||'',r=m.match(new RegExp(D+'\\s*[–—-]\\s*'+D)),b=m.match(new RegExp('born\\s+'+D,'i'));if(r){born=r[1];died=died||r[2]}else if(b)born=b[1]}
-  $('dates').innerHTML=(born?'<span class="date-chip">Born '+esc(born)+'</span>':'')+(died?'<span class="date-chip">Died '+esc(died)+'</span>':'');
-  const row=(k,v)=>v?'<li><strong>'+k+'</strong>'+esc(v)+'</li>':'',aw=[...new Set(lb(G.aw.slice(0,12)))].slice(0,3);
-  const org=row('Birthplace',lb(G.bp)[0])+row('Born',born)+row('Citizenship',lb(G.co).join(', '));
-  org?put('pOrigin','<ul class="fact-list origin">'+org+'</ul>'):hide('pOrigin');
-  const gl=row('Died',[died,lb(G.dp)[0]].filter(Boolean).join(' · '))+row('Known as',lb(G.oc).join(', '))+row('Honours',G.aw.length?G.aw.length+' recorded award'+(G.aw.length>1?'s':'')+(aw.length?', including '+aw.join(', '):''):'')+row('Field',CATEGORIES.includes(category)?category:'');
-  gl?put('pGlance','<ul class="fact-list">'+gl+'</ul>'):hide('pGlance');
-  const showWorks=(w,l)=>{put('pWorks','<div class="work-chips">'+w.map(x=>'<span class="work-chip">'+esc(smart(x))+'</span>').join('')+'</div>');$('pWorks').querySelector('.pl').textContent=l};
-  let works=lb(G.wk);if(works.length)showWorks(works,'Notable works');
-
-  // 3) Full article arrives last and only fills what is still missing
-  const S=parse(await fp||'');if(!live())return;
-  const imp=sec(S,/^(legacy|impact|influence|cultural impact|public image|reception|recognition|legacy and impact)/i);
-  if(!impA){if(imp)put('pImp',para(cut(imp,520)[0]));else hide('pImp')}
-  if(!works.length){
-    works=sec(S,/^(selected |notable |major )?(works|publications|discography|filmography|bibliography|inventions)/i).split('\n').map(x=>x.trim()).filter(x=>x.length>2&&x.length<72&&!/\.$/.test(x)&&!/^\d+$/.test(x)).slice(0,8);
-    if(works.length)showWorks(works,'Notable works');else if(G.aw.length)showWorks([...new Set(lb(G.aw.slice(0,12)))].slice(0,6),'Honours & awards');else hide('pWorks');
+function showRelated(name, category) {
+  const pool = PEOPLE.filter(p => p[1] === category && p[0] !== name);
+  if (!pool.length) return;
+  const picks = [];
+  while (picks.length < Math.min(5, pool.length)) {
+    const p = pool[Math.floor(Math.random() * pool.length)];
+    if (!picks.includes(p)) picks.push(p);
   }
-  let vt=sec(S,/(views|beliefs|philosoph|ideolog|political|religio|thought|ideas|activis|humanitarian|advocacy|principles|approach)/i),vl='Views & ideas';
-  if(!vt){vt=sec(S,/^(career|work|research|scientific|professional)/i);vl='Career & work'}
-  if(!vt){vt=sec(S,/^(early life|early years|personal life|background|life)/i);vl='Life story'}
-  if(vt){put('pViews',para(cut(vt,520)[0]));$('pViews').querySelector('.pl').textContent=vl}else hide('pViews');
-  let cur=null;const top=[];
-  S.forEach(s=>{if(s.l===2){cur=SKIP.test(s.t)?null:{t:s.t,b:s.b};if(cur)top.push(cur)}else if(s.l>2&&cur&&s.b)cur.b+='\n\n###'+s.t+'###\n\n'+s.b});
-  const parts=top.filter(x=>x.b.length>80).slice(0,14);
-  if(parts.length){$('story').innerHTML=parts.map(x=>'<details><summary>'+esc(x.t)+'</summary><div>'+para(x.b)+'</div></details>').join('');$('pStory').classList.remove('hidden')}
+  put('pRelated', '<p class="panel-note">Picked at random from ' + esc(category) + ' in this collection.</p><div class="work-chips">' + picks.map(p => personChip(p[0], p[0], p[1])).join('') + '</div>');
 }
-function closeModal(){
-  modalToken++;modalBackdrop.classList.add('hidden');modalBody.innerHTML='';document.body.style.overflow='';document.querySelector('.site-shell').inert=false;
-  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+const personChip = (label, title, category) => '<button type="button" class="work-chip person-chip" data-name="' + esc(title) + '" data-cat="' + esc(category) + '">' + esc(label) + '</button>';
+modalBody.addEventListener('click', e => {
+  const chip = e.target.closest('.person-chip');
+  if (!chip) return;
+  openPerson(chip.dataset.name, chip.dataset.cat, null, e.detail === 0);
+  modalBody.scrollTop = 0;
+});
+
+async function load(name, title, category, tok) {
+  const live = () => tok === modalToken, c = fast(title);
+  const j = await c.wp;
+  if (!live()) return;
+  const p = ((j.query || {}).pages || [])[0];
+  if (!p || p.missing || !p.extract) throw new Error('missing');
+  if (p.pageprops && 'disambiguation' in p.pageprops) throw new Error('ambiguous');
+  const lead = p.extract.trim(), full = fullText(c, title).catch(() => '');
+
+  if (p.thumbnail) {
+    const img = new Image();
+    img.alt = 'Portrait of ' + name;
+    img.className = 'profile-portrait';
+    img.decoding = 'async';
+    img.onload = () => { const f = $('profilePortraitFallback'); if (live() && f) f.replaceWith(img); };
+    img.src = p.thumbnail.source;
+  }
+  if (p.description) $('modalDesc').textContent = p.description;
+  put('pSum', para(cut(lead, 900)));
+
+  let d = await c.wd;
+  const qid = p.pageprops && p.pageprops.wikibase_item;
+  if (!d && qid) { try { d = await wikidata('ids=' + encodeURIComponent(qid)); } catch (e) { /* facts stay hidden */ } }
+  if (!live()) return;
+  const works = d ? showFacts(d, category) : (hide('pOrigin'), hide('pGlance'), []);
+  showReading(p, d);
+
+  const S = sections(await full || '');
+  if (!live()) return;
+  const used = new Set();
+  const excerpt = s => {
+    const first = cut(s.b.split('\n\n###')[0] || s.b, 700);
+    return (first.startsWith('###') ? '' : para(first)) + '<details class="more-text"><summary>Read all of “' + esc(s.t) + '”</summary><div>' + para(s.b) + '</div></details>';
+  };
+  TOPICS.forEach(([pid, , re]) => {
+    const s = S.find(x => !used.has(x) && re.test(x.t));
+    if (s) { used.add(s); put(pid, excerpt(s)); }
+  });
+  if (!works.length) {
+    const s = S.find(x => !used.has(x) && /^(selected |notable |major )?(works|publications|discography|filmography|bibliography|inventions)/i.test(x.t));
+    if (s) { used.add(s); put('pWorks', excerpt(s)); }
+  }
+  const rest = S.filter(x => !used.has(x)).slice(0, 12);
+  if (rest.length) put('pStory', '<div class="story">' + rest.map(x => '<details><summary>' + esc(x.t) + '</summary><div>' + para(x.b) + '</div></details>').join('') + '</div>');
 }
+
+/* Fills every panel that comes from Wikidata. Returns the named works, if any. */
+function showFacts(d, category) {
+  const { C, L, T } = d, label = a => [...new Set(a.map(i => L[i]).filter(Boolean))];
+  const born = fmt(values(C, 'P569')[0]), died = fmt(values(C, 'P570')[0]);
+  const birthplace = label(ids(C, 'P19', 1))[0];
+  $('dates').innerHTML = (born ? '<span class="date-chip">Born ' + esc(born) + '</span>' : '') + (died ? '<span class="date-chip">Died ' + esc(died) + '</span>' : '');
+  const row = (k, v) => v ? '<li><strong>' + k + '</strong>' + esc(v) + '</li>' : '';
+  const origin = row('Birthplace', birthplace) + row('Born', born) + row('Citizenship', label(ids(C, 'P27', 2)).join(', '));
+  if (origin) put('pOrigin', '<ul class="fact-list origin">' + origin + '</ul>'); else hide('pOrigin');
+  const awards = label(ids(C, 'P166', 8)).slice(0, 3), total = values(C, 'P166').length;
+  const glance = row('Died', [died, label(ids(C, 'P20', 1))[0]].filter(Boolean).join(', '))
+    + row('Known as', label(ids(C, 'P106', 3)).join(', '))
+    + row('Honours', total && awards.length ? total + ' recorded, including ' + awards.join(', ') : '')
+    + row('Field', CATEGORIES.includes(category) ? category : '');
+  if (glance) put('pGlance', '<ul class="fact-list">' + glance + '</ul>'); else hide('pGlance');
+
+  const events = [];
+  const add = (v, text) => { const y = year(v); if (y !== null && text) events.push({ y, when: fmt(v), text }); };
+  add(values(C, 'P569')[0], 'Born' + (birthplace ? ' in ' + birthplace : ''));
+  DATED.forEach(([prop, verb, qualifier]) => statements(C, prop).forEach(s => {
+    const q = s.qualifiers && s.qualifiers[qualifier] && s.qualifiers[qualifier][0].datavalue;
+    const what = s.mainsnak.datavalue.value.id && L[s.mainsnak.datavalue.value.id];
+    if (q && what) add(q.value, verb + ' ' + what);
+  }));
+  add(values(C, 'P570')[0], 'Died');
+  events.sort((a, b) => a.y - b.y);
+  if (events.length > 2) put('pTime', '<p class="panel-note">Only events that Wikidata records with a date.</p><ol class="timeline">' + events.slice(0, 18).map(e => '<li><time>' + esc(e.when) + '</time><span>' + esc(e.text) + '</span></li>').join('') + '</ol>');
+
+  const links = CONNECTIONS.map(([prop, heading]) => {
+    const people = ids(C, prop, 6).filter(i => L[i]);
+    if (!people.length) return '';
+    return '<li><strong>' + heading + '</strong><div class="work-chips">' + people.map(i => T[i] ? personChip(L[i], T[i], 'Connection') : '<span class="work-chip">' + esc(L[i]) + '</span>').join('') + '</div></li>';
+  }).join('');
+  if (links) put('pLinks', '<p class="panel-note">As recorded in Wikidata. Missing links do not mean there were none.</p><ul class="link-list">' + links + '</ul>');
+
+  const works = label(ids(C, 'P800', 8));
+  if (works.length) put('pWorks', '<div class="work-chips">' + works.map(w => '<span class="work-chip">' + esc(smart(w)) + '</span>').join('') + '</div>');
+  return works;
+}
+
+function showReading(p, d) {
+  const page = (host, t) => 'https://' + host + '/wiki/' + encodeURIComponent(t.replace(/ /g, '_'));
+  const a = (url, text) => '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + text + '</a></li>';
+  let out = a(page('en.wikipedia.org', p.title), 'Wikipedia article (text under CC BY-SA 4.0)');
+  if (d) {
+    out += a(page('www.wikidata.org', d.id), 'Wikidata record (facts under CC0)');
+    const site = values(d.C, 'P856')[0];
+    if (typeof site === 'string' && /^https:\/\//i.test(site)) out += a(site, 'Official website listed in Wikidata');
+    if (d.source) out += a(page('en.wikisource.org', d.source), 'Writings on Wikisource');
+  }
+  if (p.pageimage) out += a(page('en.wikipedia.org', 'File:' + p.pageimage), 'Portrait: author and licence');
+  put('pRead', '<ul class="reading">' + out + '</ul>');
+}
+
+function closeModal() {
+  modalToken++;
+  modalBackdrop.classList.add('hidden');
+  modalBody.innerHTML = '';
+  document.body.style.overflow = '';
+  document.querySelector('.site-shell').inert = false;
+  renderJournal();
+  if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+}
+
+/* Keep Tab inside the dialog, including in browsers without the inert attribute. */
+modalBackdrop.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const items = [...modalBody.querySelectorAll('button, a[href], textarea, summary')].filter(x => x.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1], at = document.activeElement;
+  if (e.shiftKey && (at === first || at === modalBody)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+});

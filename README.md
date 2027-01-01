@@ -8,7 +8,10 @@ A searchable collection of notable people and their stories.
 
 ## What's inside
 
-- Search by name or browse by field
+- Search that forgives accents, other spellings and small typos, and shows only people from Wikipedia
+- Browse by field, by period and by birthplace
+- Profiles with timeline, documented connections, sources and portrait licence links
+- A private journal of favourites and notes, stored in your browser
 - A turning ring chart where each point is a person and each ring is a field
 - A daily pick, a surprise button and a count of the lives you have opened, kept on your device
 - Light and dark themes
@@ -47,6 +50,10 @@ python3 build.py
 | `src/doodles.js` | Hand-drawn doodles |
 | `src/theme.js` | Picks the theme before the page paints |
 | `src/profile.js` | Profile dialog |
+| `src/search.js` | Name matching |
+| `src/explore.js` | History and birthplaces |
+| `src/journal.js` | Favourites and notes |
+| `src/aliases.json` | Other names and spellings |
 | `src/people.json` | The curated names |
 | `build.py` | Joins them into `index.html` |
 

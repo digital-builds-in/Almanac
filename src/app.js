@@ -2,7 +2,14 @@ const WIKI_OVERRIDE = {};
 PEOPLE.forEach(p => { if (p[2]) WIKI_OVERRIDE[p[0]] = p[2]; });
 
 const TAB_COLORS = ['#2C4A3B', '#8A6532', '#1F5C57', '#5B3A5C', '#28405C', '#5C5A2E', '#5C2A2E', '#3E4C63'];
-const CATEGORIES = ['All'].concat([...new Set(PEOPLE.map(p => p[1]))]);
+const FIELD_ORDER = ['Science', 'Mathematics', 'Philosophy & Religion', 'Literature', 'Art & Design', 'Music', 'Engineering', 'Technology', 'History & Culture', 'Exploration & Space', 'Activism & Humanitarians', 'Medicine & Health', 'Leaders & Politics', 'Film & TV', 'Sports', 'Business'];
+const CATEGORIES = ['All'].concat(FIELD_ORDER.filter(f => PEOPLE.some(p => p[1] === f)));
+/* The full view takes one name from each field in turn, so no field or list position ranks above another. */
+const MIXED = (() => {
+  const lanes = CATEGORIES.slice(1).map(f => PEOPLE.filter(p => p[1] === f)), out = [];
+  for (let i = 0; out.length < PEOPLE.length; i++) lanes.forEach(l => { if (l[i]) out.push(l[i]); });
+  return out;
+})();
 const PAGE = 24;
 
 const initials = name => name.split(' ').filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -30,8 +37,7 @@ async function thumbs(names) {
   const need = names.filter(n => !THUMBS.has(n));
   for (let i = 0; i < need.length; i += 40) {
     const batch = need.slice(i, i + 40), titles = batch.map(n => WIKI_OVERRIDE[n] || n);
-    const job = fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=400&pilimit=50&titles=' + encodeURIComponent(titles.join('|')))
-      .then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
+    const job = jf('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=400&pilimit=50&titles=' + encodeURIComponent(titles.join('|')))
       .then(j => {
         const q = j.query || {}, hop = new Map();
         (q.normalized || []).concat(q.redirects || []).forEach(x => hop.set(x.from, x.to));
@@ -42,10 +48,9 @@ async function thumbs(names) {
   }
   return Promise.all(names.map(n => THUMBS.get(n)));
 }
-function paint(cards) {
-  const names = cards.map(c => c.dataset.name);
-  thumbs(names).then(urls => cards.forEach((c, i) => {
-    if (!urls[i]) return;
+function fill(cards) {
+  thumbs(cards.map(c => c.dataset.name)).then(urls => cards.forEach((c, i) => {
+    if (!urls[i] || !c.isConnected) return;
     const img = new Image();
     img.alt = '';
     img.onload = () => c.querySelector('.tab').classList.add('has-photo');
@@ -54,12 +59,19 @@ function paint(cards) {
     c.querySelector('.tab').appendChild(img);
   }));
 }
+const near = window.IntersectionObserver && new IntersectionObserver(entries => {
+  const due = entries.filter(e => e.isIntersecting).map(e => e.target);
+  due.forEach(c => near.unobserve(c));
+  if (due.length) fill(due);
+}, { rootMargin: '400px' });
+function paint(cards) { if (near) cards.forEach(c => near.observe(c)); else fill(cards); }
 
 /* ---------- lives already opened, kept on this device only ---------- */
 const seen = new Set();
 try { JSON.parse(localStorage.getItem('almanac-seen') || '[]').forEach(n => seen.add(n)); } catch (e) {}
 function showMet() {
   const n = PEOPLE.filter(p => seen.has(p[0])).length;
+  document.getElementById('metBar').max = PEOPLE.length;
   document.getElementById('metBar').value = n;
   document.getElementById('metText').textContent = n ? 'You have met ' + n + ' of ' + PEOPLE.length + ' lives.' : PEOPLE.length + ' lives are waiting. Open your first.';
 }
@@ -147,13 +159,13 @@ moreBtn.addEventListener('click', () => {
 });
 
 function renderCurated() {
-  const list = activeCategory === 'All' ? PEOPLE : PEOPLE.filter(p => p[1] === activeCategory);
+  const list = activeCategory === 'All' ? MIXED : PEOPLE.filter(p => p[1] === activeCategory);
   resultInfo.textContent = list.length + ' curated profiles' + (activeCategory === 'All' ? '' : ' in ' + activeCategory) + '.';
   emptyState.classList.add('hidden');
   setList(list);
 }
 /* A new view must cancel any search still waiting or in flight. */
-function cancelSearch() { clearTimeout(searchTimer); searchToken++; }
+function cancelSearch() { clearTimeout(searchTimer); searchToken++; resultInfo.classList.remove('loading'); }
 
 catRow.innerHTML = CATEGORIES.map(c => '<button type="button" class="cat-btn" data-cat="' + esc(c) + '" aria-pressed="' + (c === 'All') + '">' + esc(c) + '</button>').join('');
 function setCategory(c) {
@@ -179,39 +191,49 @@ searchInput.addEventListener('input', () => {
 
 async function runSearch(query) {
   const myToken = ++searchToken;
-  const qLower = query.toLowerCase();
-  const local = PEOPLE.filter(p => p[0].toLowerCase().includes(qLower)).map(p => [p[0], p[1]]);
+  const local = findPeople(query);
   resultInfo.textContent = 'Searching for "' + query + '"…';
+  resultInfo.classList.add('loading');
   emptyState.classList.add('hidden');
   setList(local);
+  let extra = [], offline = false, unfiltered = false;
   try {
-    const url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(query) + '&gsrlimit=14&prop=pageterms&format=json&origin=*';
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('http');
-    const data = await res.json();
+    const data = await jf('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(query) + '&gsrlimit=20&prop=pageterms|pageprops&ppprop=wikibase_item|disambiguation&format=json&origin=*');
     if (myToken !== searchToken) return;
-    const pages = data.query && data.query.pages ? Object.values(data.query.pages).sort((a, b) => a.index - b.index).filter(pg => !/disambiguation|^(List|Lists) of /i.test(pg.title)) : [];
-    const known = new Set(local.map(p => (WIKI_OVERRIDE[p[0]] || p[0]).toLowerCase()));
-    const extra = pages.filter(pg => !known.has(pg.title.toLowerCase()))
-      .map(pg => [pg.title, (pg.terms && pg.terms.description && pg.terms.description[0]) || 'Wikipedia result']);
-    const combined = local.concat(extra);
-    if (!combined.length) {
-      setList([]);
-      emptyState.textContent = 'No one matching "' + query + '" in the curated set or on Wikipedia. Try a fuller name or a different spelling.';
-      emptyState.classList.remove('hidden');
-      resultInfo.textContent = '';
-      return;
+    let pages = data.query ? Object.values(data.query.pages).sort((a, b) => a.index - b.index) : [];
+    pages = pages.filter(pg => pg.pageprops && /^Q\d+$/.test(pg.pageprops.wikibase_item) && !('disambiguation' in pg.pageprops));
+    /* Keep only results that Wikidata records as human beings. */
+    if (pages.length) {
+      try {
+        const q = 'SELECT ?p WHERE { VALUES ?p { ' + pages.map(pg => 'wd:' + pg.pageprops.wikibase_item).join(' ') + ' } ?p wdt:P31 wd:Q5 }';
+        const humans = new Set((await jf(SPARQL + encodeURIComponent(q))).results.bindings.map(r => r.p.value.split('/').pop()));
+        pages = pages.filter(pg => humans.has(pg.pageprops.wikibase_item));
+      } catch (e) { unfiltered = true; }
     }
-    resultInfo.textContent = combined.length + ' result' + (combined.length === 1 ? '' : 's') + ' for "' + query + '".';
-    setList(combined);
+    if (myToken !== searchToken) return;
+    const known = new Set(local.map(p => fold(WIKI_OVERRIDE[p[0]] || p[0])));
+    extra = pages.filter(pg => !known.has(fold(pg.title)))
+      .map(pg => [pg.title, (pg.terms && pg.terms.description && pg.terms.description[0]) || 'From Wikipedia']);
   } catch (e) {
     if (myToken !== searchToken) return;
-    resultInfo.textContent = local.length ? local.length + ' curated match' + (local.length === 1 ? '' : 'es') + ' for "' + query + '". Live search is offline, so more names can’t be loaded.' : 'Live search is offline and "' + query + '" isn’t in the curated set. Check your connection and try again.';
+    offline = true;
   }
+  resultInfo.classList.remove('loading');
+  const combined = local.concat(extra);
+  if (extra.length) setList(combined);
+  if (!combined.length) {
+    emptyState.textContent = offline ? 'Live search is offline and "' + query + '" is not in the collection. Check your connection.' : 'No person found for "' + query + '". Try a fuller name, another spelling, or a field such as Mathematics.';
+    emptyState.classList.remove('hidden');
+    resultInfo.textContent = '';
+    return;
+  }
+  resultInfo.textContent = combined.length + ' result' + (combined.length === 1 ? '' : 's') + ' for "' + query + '".'
+    + (offline ? ' Live search is offline, so only the collection was searched.' : '')
+    + (unfiltered ? ' Some Wikipedia results may not be people.' : '');
 }
 
 /* ---------- profile dialog ---------- */
-/*PROFILE*/
+/*PARTS*/
 
 modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalBackdrop.classList.contains('hidden')) closeModal(); });
@@ -219,7 +241,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalBack
 function wireCards(root) {
   const card = e => e.target.closest && e.target.closest('.card');
   root.addEventListener('click', e => { const c = card(e); if (c) openPerson(c.dataset.name, c.dataset.cat, c, e.detail === 0); });
-  const warm = e => { const c = card(e); if (c && !c.__w) { c.__w = 1; const n = c.dataset.name; fast(n, WIKI_OVERRIDE[n] || n); } };
+  const warm = e => { const c = card(e); if (c && !c.__w) { c.__w = 1; const n = c.dataset.name; fast(WIKI_OVERRIDE[n] || n); } };
   root.addEventListener('pointerover', warm);
   root.addEventListener('touchstart', warm, { passive: true });
   root.addEventListener('focusin', warm);
@@ -250,8 +272,25 @@ addEventListener('resize', () => { if (arcSize() !== lastSize) { lastSize = arcS
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 (function () {
   const cv = document.getElementById('orrery'), label = document.getElementById('orreryLabel');
-  const ctx = cv.getContext('2d');
-  if (!ctx) return;
+  const ctx = cv.getContext && cv.getContext('2d');
+  if (!ctx) {
+    const list = document.getElementById('orreryFallback');
+    cv.classList.add('hidden');
+    label.classList.add('hidden');
+    list.classList.remove('hidden');
+    CATEGORIES.slice(1).forEach(f => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'work-chip';
+      b.textContent = f;
+      b.addEventListener('click', () => {
+        catRow.querySelector('[data-cat="' + f + '"]').click();
+        document.getElementById('explore').scrollIntoView();
+      });
+      list.appendChild(b);
+    });
+    return;
+  }
   const openBtn = document.getElementById('orreryOpen');
   const idle = label.innerHTML, fields = CATEGORIES.slice(1);
   const rings = fields.map(f => PEOPLE.filter(p => p[1] === f));
@@ -392,3 +431,4 @@ wireCards(grid);
 wireCards(arc);
 renderArc();
 renderCurated();
+renderJournal();

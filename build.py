@@ -18,8 +18,9 @@ dupes = sorted({n for n in names if names.count(n) > 1})
 if dupes:
     raise SystemExit(f"duplicate names in people.json: {dupes}")
 
-data = "const PEOPLE = " + json.dumps(people, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
-script = data + read("doodles.js") + read("app.js").replace("/*PROFILE*/", read("profile.js"))
+aliases = "const ALIASES = " + json.dumps(json.loads(read("aliases.json")), ensure_ascii=False, separators=(",", ":")) + ";\n"
+data = aliases + "const PEOPLE = " + json.dumps(people, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
+script = data + read("doodles.js") + read("app.js").replace("/*PARTS*/", "\n".join(read(n) for n in ("search.js", "journal.js", "profile.js", "explore.js")))
 page = read("template.html").replace("/*STYLES*/", read("styles.css")).replace("/*SCRIPT*/", script)
 theme = read("theme.js")
 page = page.replace("/*THEME*/", theme)
@@ -35,7 +36,7 @@ csp = "; ".join([
     "style-src 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src data: https://upload.wikimedia.org",
-    "connect-src https://en.wikipedia.org https://www.wikidata.org",
+    "connect-src https://en.wikipedia.org https://www.wikidata.org https://query.wikidata.org",
     "base-uri 'none'",
     "form-action 'none'",
 ])
