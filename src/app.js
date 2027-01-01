@@ -85,23 +85,9 @@ function openPerson(name, category, from) {
   }
 }
 
-/* ---------- motion switch ---------- */
+/* ---------- motion follows the device setting ---------- */
 const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
-let paused = reduceQuery.matches;
-try { const v = localStorage.getItem('almanac-motion'); if (v) paused = v === 'off'; } catch (e) {}
-const still = () => paused;
-const motionListeners = [];
-const motionBtn = document.getElementById('motionBtn');
-function applyMotion() {
-  document.documentElement.classList.toggle('still', paused);
-  motionBtn.setAttribute('aria-pressed', paused);
-  motionListeners.forEach(f => f());
-}
-motionBtn.addEventListener('click', () => {
-  paused = !paused;
-  try { localStorage.setItem('almanac-motion', paused ? 'off' : 'on'); } catch (e) {}
-  applyMotion();
-});
+const still = () => reduceQuery.matches;
 
 document.querySelectorAll('[data-doodle]').forEach(el => { el.innerHTML = doodle(el.dataset.doodle, '', el.dataset.box); });
 
@@ -235,6 +221,7 @@ let lastSize = arcSize();
 addEventListener('resize', () => { if (arcSize() !== lastSize) { lastSize = arcSize(); renderArc(); } });
 
 /* ---------- orrery: every curated person is one point, every field one ring ---------- */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 (function () {
   const cv = document.getElementById('orrery'), label = document.getElementById('orreryLabel');
   const ctx = cv.getContext('2d');
@@ -245,19 +232,19 @@ addEventListener('resize', () => { if (arcSize() !== lastSize) { lastSize = arcS
 
   function draw(now) {
     if (!size) return;
-    const c = size / 2, inner = size * 0.22, step = (size / 2 - 8 - inner) / (rings.length - 1), dot = Math.max(1.3, size / 340);
+    const c = size / 2, outer = size / 2 - 8, inner = outer * 0.382, step = (outer - inner) / (rings.length - 1), dot = Math.max(1.3, size / 340);
     ctx.clearRect(0, 0, size, size);
     points = [];
     rings.forEach((people, r) => {
       /* rings open one after another, then turn in alternate directions */
       const grow = Math.min(1, Math.max(0, (now - born - r * 60) / 700)), ease = 1 - Math.pow(1 - grow, 3);
       const radius = (inner + r * step) * (0.4 + 0.6 * ease), lit = hot && hot.ring === r;
-      const spin = turn * (r % 2 ? 1 : -1) * (1 - r / 30) + r * 0.7;
+      const spin = turn * (r % 2 ? 1 : -1) * (1 - r / 30) + r * GOLDEN_ANGLE;
       ctx.globalAlpha = ease;
       ctx.beginPath();
       ctx.arc(c, c, radius, 0, Math.PI * 2);
       ctx.strokeStyle = lit ? '#c9a66b' : 'rgba(22,75,59,.16)';
-      ctx.lineWidth = lit ? 6 : 1;
+      ctx.lineWidth = lit ? 3 : 1;
       ctx.stroke();
       ctx.beginPath();
       people.forEach((p, i) => {
@@ -316,20 +303,21 @@ addEventListener('resize', () => { if (arcSize() !== lastSize) { lastSize = arcS
     cv.style.cursor = q ? 'pointer' : 'default';
     redraw();
   }
-  let touch = false;
-  cv.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; });
+  let touch = false, pending = 0;
+  cv.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; clearTimeout(pending); });
   /* Touch fires leave after every tap, which would forget the named point. */
   cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const q = nearest(e); if ((q && q.p) !== (hot && hot.p)) point(q); });
   cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') point(null); });
   cv.addEventListener('click', e => {
     const q = nearest(e);
     if (!q) { point(null); return; }
-    /* Fingers are imprecise: a first tap names the point, a second opens it. */
-    if (touch && (!hot || hot.p !== q.p)) { point(q); return; }
-    openPerson(q.p[0], q.p[1]);
+    point(q);
+    const x = e.clientX, y = e.clientY, from = { getBoundingClientRect: () => ({ left: x - 20, top: y - 20, width: 40, height: 40 }) };
+    /* A finger hides the dot, so name it for a moment before opening. */
+    pending = setTimeout(() => { openPerson(q.p[0], q.p[1], from); point(null); }, touch ? 550 : 0);
   });
-  document.addEventListener('pointerdown', e => { if (hot && e.target !== cv) point(null); });
-  motionListeners.push(() => { if (still()) { cancelAnimationFrame(frame); frame = 0; redraw(); } else { last = 0; run(); } });
+  document.addEventListener('pointerdown', e => { if (hot && e.target !== cv) { clearTimeout(pending); point(null); } });
+  if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', () => { if (still()) { cancelAnimationFrame(frame); frame = 0; redraw(); } else { last = 0; run(); } });
   new MutationObserver(() => { last = 0; run(); redraw(); }).observe(modalBackdrop, { attributes: true });
   if (window.IntersectionObserver) new IntersectionObserver(es => { visible = es[0].isIntersecting; last = 0; run(); }).observe(cv);
   if (window.ResizeObserver) new ResizeObserver(() => { if (cv.clientWidth !== size) { hot = null; resize(); } }).observe(cv);
@@ -363,7 +351,6 @@ document.getElementById('findBtn').addEventListener('click', () => {
   searchInput.focus({ preventScroll: true });
 });
 document.getElementById('sideCount').textContent = PEOPLE.length + ' lives · ' + (CATEGORIES.length - 1) + ' fields';
-applyMotion();
 showMet();
 wireCards(grid);
 wireCards(arc);

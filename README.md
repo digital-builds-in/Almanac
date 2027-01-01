@@ -11,7 +11,8 @@ A searchable collection of notable people and their stories.
 - Search by name or browse by field
 - A turning ring chart where each point is a person and each ring is a field
 - A daily pick, a surprise button and a count of the lives you have opened, kept on your device
-- Hand-drawn doodles, with a switch to pause motion
+- Hand-drawn doodles; motion is off when the device asks for reduced motion
+- Layout and sizes based on the golden ratio and the Fibonacci sequence
 - Profile panels for each person
 - Profiles compiled from Wikipedia and Wikidata
 
