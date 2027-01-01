@@ -70,7 +70,7 @@ async function load(name,title,category,tok){
   // 1) Instant paint: portrait, tagline, summary, attribution
   if(p.thumbnail){const img=new Image();img.alt='Portrait of '+name;img.className='profile-portrait';img.decoding='async';img.onload=()=>{const f=$('profilePortraitFallback');if(live()&&f)f.replaceWith(img)};img.src=p.thumbnail.source}
   if(p.description)$('modalDesc').textContent=p.description;
-  const [head,rest]=cut(lead.replace(/\s*\([^()]*(?:\d{4}\s*[–—-]\s*|born\s+)[^()]*\d{4}[^()]*\)/,''),480),told=sents(rest).filter(s=>/\b(influen|legacy|impact|regarded|considered|pioneer|revolution|transform|greatest|most (important|influential))/i.test(s)),impA=cut(told.join(' ')||rest,520)[0];
+  const [head,rest]=cut(lead.replace(/\s*\([^()]*(?:\d{4}\s*[–—-]\s*|born\s+)[^()]*\d{4}[^()]*\)/,''),480),told=sents(rest).filter(s=>/\b(influen|legacy|impact|regarded|pioneer|revolutioni[sz]|transformed|considered (one of|the|to be)|greatest|most (important|influential))/i.test(s)),impA=cut(told.join(' ')||rest,520)[0];
   put('pSum',para(head));if(impA)put('pImp',para(impA));
   $('profileSource').innerHTML='Text from <a href="https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))+'" target="_blank" rel="noopener">Wikipedia</a> and facts from Wikidata, shared under CC BY-SA 4.0.';
 

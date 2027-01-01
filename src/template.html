@@ -15,13 +15,14 @@
 <meta property="og:image" content="https://digital-builds-in.github.io/Almanac/screenshot.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>/*STYLES*/</style>
+<script>/*THEME*/</script>
 </head>
 <body>
 <div class="site-shell">
 <a class="skip" href="#explore">Skip to the collection</a>
 <header class="topbar">
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">A</span>Almanac</a>
-  <nav aria-label="Sections"><a href="#faces">Faces</a><a href="#explore">Collection</a></nav>
+  <nav aria-label="Sections"><a href="#faces">Faces</a><a href="#explore">Collection</a><button type="button" id="themeBtn" class="theme-btn" aria-pressed="false" aria-label="Dark mode"><span data-doodle="moon"></span><span data-doodle="sun"></span></button></nav>
 </header>
 <main id="top">
   <section class="hero" aria-labelledby="heroTitle">
@@ -32,6 +33,7 @@
     <div class="orrery">
       <canvas id="orrery" aria-hidden="true"></canvas>
       <p class="orrery-label" id="orreryLabel">Each point is a life.<br>Each ring is a field.</p>
+      <button type="button" class="orrery-open hidden" id="orreryOpen"></button>
     </div>
     <div class="hero-text">
       <h1 id="heroTitle">Every life leaves a <em>legacy.<span data-doodle="underline" data-box="0 22 260 34"></span></em></h1>
@@ -56,7 +58,7 @@
 
   <section class="explore" id="explore" aria-labelledby="exploreTitle">
     <div class="section-head"><h2 id="exploreTitle">The collection<span data-doodle="squiggle" data-box="0 20 64 24"></span></h2><p>Search for any name, or browse by field.</p></div>
-    <div class="search-wrap"><label for="search">Search</label><input type="search" id="search" placeholder="Marie Curie, Virat Kohli, Rihanna…" autocomplete="off"></div>
+    <div class="search-panel"><label for="search">Find a person</label><div class="search-wrap"><span data-doodle="search"></span><input type="search" id="search" placeholder="Type a name, like Marie Curie" autocomplete="off" maxlength="80" enterkeyhint="search"></div></div>
     <div class="categories" id="categories" role="group" aria-label="Fields"></div>
     <p class="result-info" id="resultInfo" aria-live="polite"></p>
     <p class="empty-state hidden" id="emptyState"></p>

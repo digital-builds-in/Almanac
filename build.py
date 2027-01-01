@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Join the files in src/ into one index.html that also opens straight from disk."""
+import base64
+import hashlib
 import json
 from pathlib import Path
 
@@ -19,5 +21,24 @@ if dupes:
 data = "const PEOPLE = " + json.dumps(people, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
 script = data + read("doodles.js") + read("app.js").replace("/*PROFILE*/", read("profile.js"))
 page = read("template.html").replace("/*STYLES*/", read("styles.css")).replace("/*SCRIPT*/", script)
+theme = read("theme.js")
+page = page.replace("/*THEME*/", theme)
+
+
+def sha(code):
+    return "'sha256-" + base64.b64encode(hashlib.sha256(code.encode()).digest()).decode() + "'"
+
+
+csp = "; ".join([
+    "default-src 'none'",
+    f"script-src {sha(theme)} {sha(chr(10) + script + chr(10))}",
+    "style-src 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src https://fonts.gstatic.com",
+    "img-src data: https://upload.wikimedia.org",
+    "connect-src https://en.wikipedia.org https://www.wikidata.org",
+    "base-uri 'none'",
+    "form-action 'none'",
+])
+page = page.replace('<meta charset="UTF-8">', f'<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="{csp}">\n<meta name="referrer" content="strict-origin-when-cross-origin">')
 (SRC.parent / "index.html").write_text(page, encoding="utf-8")
 print(f"index.html: {len(people)} people, {len(page.encode()) // 1024} KB")

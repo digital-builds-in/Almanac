@@ -18,7 +18,10 @@ const DOODLES = {
   arrow: 'M6 14c24-4 42 10 38 38M33 43l11 11 10-13',
   squiggle: 'M4 38c7-18 14-18 18-4s11 14 17 0 13-16 21-2',
   underline: 'M4 40c62-14 148-18 252-8M30 52c60-8 120-10 188-6',
-  tick: 'M10 35l14 15c8-16 17-27 31-37'
+  tick: 'M10 35l14 15c8-16 17-27 31-37',
+  search: 'M28 10c24-1 24 38 0 37S4 11 28 10M41 41l15 15',
+  moon: 'M42 8C18 10 8 34 22 49c11 11 28 8 35-5-26 8-36-18-15-36',
+  sun: 'M32 21c15 0 15 22 0 22S17 21 32 21M32 5v8M32 51v8M5 32h8M51 32h8M13 13l6 6M45 45l6 6M51 13l-6 6M19 45l-6 6'
 };
 function doodle(name, cls, box) {
   return '<svg class="doodle ' + (cls || '') + '" viewBox="' + (box || '0 0 64 64') + '"' + (box ? ' preserveAspectRatio="none"' : '') + ' aria-hidden="true" focusable="false"><path pathLength="1" d="' + DOODLES[name] + '"/></svg>';

@@ -11,6 +11,7 @@ A searchable collection of notable people and their stories.
 - Search by name or browse by field
 - A turning ring chart where each point is a person and each ring is a field
 - A daily pick, a surprise button and a count of the lives you have opened, kept on your device
+- Light and dark themes
 - Hand-drawn doodles; motion is off when the device asks for reduced motion
 - Layout and sizes based on the golden ratio and the Fibonacci sequence
 - Profile panels for each person
@@ -44,6 +45,7 @@ python3 build.py
 | `src/styles.css` | Styles |
 | `src/app.js` | Search, cards, portraits, ring chart, daily pick |
 | `src/doodles.js` | Hand-drawn doodles |
+| `src/theme.js` | Picks the theme before the page paints |
 | `src/profile.js` | Profile dialog |
 | `src/people.json` | The curated names |
 | `build.py` | Joins them into `index.html` |

@@ -65,9 +65,10 @@ function showMet() {
 }
 
 /* The card grows into the profile, so the reader keeps their place. */
-function openPerson(name, category, from) {
+function openPerson(name, category, from, byKeyboard) {
   const r = from && from.getBoundingClientRect();
   openModal(name, category);
+  if (!byKeyboard) { modalBody.tabIndex = -1; modalBody.focus({ preventScroll: true }); }
   if (r && !still() && modalBody.animate) {
     const m = modalBody.getBoundingClientRect();
     modalBody.animate([
@@ -91,9 +92,34 @@ const still = () => reduceQuery.matches;
 
 document.querySelectorAll('[data-doodle]').forEach(el => { el.innerHTML = doodle(el.dataset.doodle, '', el.dataset.box); });
 
+/* ---------- light and dark ---------- */
+const themeBtn = document.getElementById('themeBtn');
+function showTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeBtn.setAttribute('aria-pressed', dark);
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#0f1a16' : '#f5f2eb';
+}
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  const apply = () => {
+    document.documentElement.dataset.theme = next;
+    showTheme();
+    dispatchEvent(new Event('themechange'));
+  };
+  try { localStorage.setItem('almanac-theme', next); } catch (e) {}
+  if (!document.startViewTransition || still()) { apply(); return; }
+  const r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(apply).ready.then(() => document.documentElement.animate(
+    { clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + far + 'px at ' + x + 'px ' + y + 'px)'] },
+    { duration: 610, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }
+  )).catch(() => {});
+});
+showTheme();
+
 /* ---------- cards ---------- */
 function cardHTML(name, category) {
-  const field = DOODLES[category] ? doodle(category, 'card-doodle') : '';
+  const field = Object.prototype.hasOwnProperty.call(DOODLES, category) ? doodle(category, 'card-doodle') : '';
   return '<button type="button" class="card' + (seen.has(name) ? ' seen' : '') + '" data-name="' + esc(name) + '" data-cat="' + esc(category) + '">'
     + field + doodle('tick', 'tick')
     + '<span class="tab" style="background:' + colorFor(name) + '" aria-hidden="true">' + esc(initials(name)) + '</span>'
@@ -192,7 +218,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalBack
 
 function wireCards(root) {
   const card = e => e.target.closest && e.target.closest('.card');
-  root.addEventListener('click', e => { const c = card(e); if (c) openPerson(c.dataset.name, c.dataset.cat, c); });
+  root.addEventListener('click', e => { const c = card(e); if (c) openPerson(c.dataset.name, c.dataset.cat, c, e.detail === 0); });
   const warm = e => { const c = card(e); if (c && !c.__w) { c.__w = 1; const n = c.dataset.name; fast(n, WIKI_OVERRIDE[n] || n); } };
   root.addEventListener('pointerover', warm);
   root.addEventListener('touchstart', warm, { passive: true });
@@ -226,10 +252,16 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
   const cv = document.getElementById('orrery'), label = document.getElementById('orreryLabel');
   const ctx = cv.getContext('2d');
   if (!ctx) return;
+  const openBtn = document.getElementById('orreryOpen');
   const idle = label.innerHTML, fields = CATEGORIES.slice(1);
   const rings = fields.map(f => PEOPLE.filter(p => p[1] === f));
-  let size = 0, points = [], hot = null, turn = 0, last = 0, frame = 0, visible = true, born = still() ? -1e6 : performance.now();
+  let size = 0, points = [], hot = null, pinned = false, turn = 0, last = 0, frame = 0, visible = true, born = still() ? -1e6 : performance.now();
 
+  let ink = {};
+  function readColors() {
+    const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+    ink = { dot: v('--green'), lit: v('--ink'), ring: v('--ring'), gold: v('--gold'), mark: v('--lime') };
+  }
   function draw(now) {
     if (!size) return;
     const c = size / 2, outer = size / 2 - 8, inner = outer * 0.382, step = (outer - inner) / (rings.length - 1), dot = Math.max(1.3, size / 340);
@@ -243,7 +275,7 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
       ctx.globalAlpha = ease;
       ctx.beginPath();
       ctx.arc(c, c, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = lit ? '#c9a66b' : 'rgba(22,75,59,.16)';
+      ctx.strokeStyle = lit ? ink.gold : ink.ring;
       ctx.lineWidth = lit ? 3 : 1;
       ctx.stroke();
       ctx.beginPath();
@@ -255,7 +287,7 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
         ctx.moveTo(x + d, y);
         ctx.arc(x, y, d, 0, Math.PI * 2);
       });
-      ctx.fillStyle = lit ? '#17221e' : '#164b3b';
+      ctx.fillStyle = lit ? ink.lit : ink.dot;
       ctx.fill();
       ctx.globalAlpha = 1;
     });
@@ -263,9 +295,9 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
       const q = points.find(x => x.p === hot.p);
       ctx.beginPath();
       ctx.arc(q.x, q.y, 9, 0, Math.PI * 2);
-      ctx.fillStyle = '#d7ef83';
+      ctx.fillStyle = ink.mark;
       ctx.fill();
-      ctx.strokeStyle = '#164b3b';
+      ctx.strokeStyle = ink.dot;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -297,30 +329,34 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
     points.forEach(q => { const k = (q.x - x) ** 2 + (q.y - y) ** 2; if (k < d) { d = k; best = q; } });
     return best;
   }
-  function point(q) {
+  /* Hovering previews a name. Choosing a point keeps it, and the name in the centre opens it. */
+  function point(q, pin) {
     hot = q;
-    label.innerHTML = q ? doodle(q.p[1], 'in') + '<strong>' + esc(q.p[0]) + '</strong>' + esc(q.p[1]) : idle;
+    pinned = !!(q && pin);
+    const text = q ? doodle(q.p[1], 'in') + '<strong>' + esc(q.p[0]) + '</strong><span>' + esc(q.p[1]) + '</span>' : '';
+    openBtn.classList.toggle('hidden', !pinned);
+    label.classList.toggle('hidden', pinned);
+    if (pinned) openBtn.innerHTML = text + '<em>Open story</em>';
+    else label.innerHTML = q ? text : idle;
     cv.style.cursor = q ? 'pointer' : 'default';
     redraw();
   }
-  let touch = false, pending = 0;
-  cv.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; clearTimeout(pending); });
-  /* Touch fires leave after every tap, which would forget the named point. */
-  cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const q = nearest(e); if ((q && q.p) !== (hot && hot.p)) point(q); });
-  cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') point(null); });
-  cv.addEventListener('click', e => {
-    const q = nearest(e);
-    if (!q) { point(null); return; }
-    point(q);
-    const x = e.clientX, y = e.clientY, from = { getBoundingClientRect: () => ({ left: x - 20, top: y - 20, width: 40, height: 40 }) };
-    /* A finger hides the dot, so name it for a moment before opening. */
-    pending = setTimeout(() => { openPerson(q.p[0], q.p[1], from); point(null); }, touch ? 550 : 0);
+  cv.addEventListener('pointermove', e => { if (pinned || e.pointerType === 'touch') return; const q = nearest(e); if ((q && q.p) !== (hot && hot.p)) point(q); });
+  cv.addEventListener('pointerleave', e => { if (!pinned && e.pointerType !== 'touch') point(null); });
+  cv.addEventListener('click', e => point(nearest(e), true));
+  openBtn.addEventListener('click', e => {
+    if (!hot) return;
+    const p = hot.p;
+    openPerson(p[0], p[1], openBtn, e.detail === 0);
+    point(null);
   });
-  document.addEventListener('pointerdown', e => { if (hot && e.target !== cv) { clearTimeout(pending); point(null); } });
+  document.addEventListener('pointerdown', e => { if (hot && e.target !== cv && !openBtn.contains(e.target)) point(null); });
   if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', () => { if (still()) { cancelAnimationFrame(frame); frame = 0; redraw(); } else { last = 0; run(); } });
   new MutationObserver(() => { last = 0; run(); redraw(); }).observe(modalBackdrop, { attributes: true });
   if (window.IntersectionObserver) new IntersectionObserver(es => { visible = es[0].isIntersecting; last = 0; run(); }).observe(cv);
   if (window.ResizeObserver) new ResizeObserver(() => { if (cv.clientWidth !== size) { hot = null; resize(); } }).observe(cv);
+  addEventListener('themechange', () => { readColors(); redraw(); });
+  readColors();
   resize();
   run();
 })();
@@ -332,11 +368,11 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
   const p = PEOPLE[(day * 359) % PEOPLE.length];
   document.getElementById('todayName').textContent = p[0];
   document.getElementById('todayField').innerHTML = doodle(p[1], '') + esc(p[1]);
-  document.getElementById('todayBtn').addEventListener('click', e => openPerson(p[0], p[1], e.currentTarget));
+  document.getElementById('todayBtn').addEventListener('click', e => openPerson(p[0], p[1], e.currentTarget, e.detail === 0));
   document.getElementById('surpriseBtn').addEventListener('click', e => {
     const fresh = PEOPLE.filter(x => !seen.has(x[0]));
     const pool = fresh.length ? fresh : PEOPLE, q = pool[Math.floor(Math.random() * pool.length)];
-    openPerson(q[0], q[1], e.currentTarget);
+    openPerson(q[0], q[1], e.currentTarget, e.detail === 0);
   });
 })();
 
