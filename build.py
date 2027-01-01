@@ -17,7 +17,7 @@ if dupes:
     raise SystemExit(f"duplicate names in people.json: {dupes}")
 
 data = "const PEOPLE = " + json.dumps(people, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
-script = data + read("app.js").replace("/*PROFILE*/", read("profile.js"))
+script = data + read("doodles.js") + read("app.js").replace("/*PROFILE*/", read("profile.js"))
 page = read("template.html").replace("/*STYLES*/", read("styles.css")).replace("/*SCRIPT*/", script)
 (SRC.parent / "index.html").write_text(page, encoding="utf-8")
 print(f"index.html: {len(people)} people, {len(page.encode()) // 1024} KB")

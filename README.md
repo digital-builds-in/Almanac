@@ -9,7 +9,9 @@ A searchable collection of notable people and their stories.
 ## What's inside
 
 - Search by name or browse by field
-- A ring chart where each point is a person and each ring is a field
+- A turning ring chart where each point is a person and each ring is a field
+- A daily pick, a surprise button and a count of the lives you have opened, kept on your device
+- Hand-drawn doodles, with a switch to pause motion
 - Profile panels for each person
 - Profiles compiled from Wikipedia and Wikidata
 
@@ -39,7 +41,8 @@ python3 build.py
 | --- | --- |
 | `src/template.html` | Page structure |
 | `src/styles.css` | Styles |
-| `src/app.js` | Search, cards, portraits, ring chart |
+| `src/app.js` | Search, cards, portraits, ring chart, daily pick |
+| `src/doodles.js` | Hand-drawn doodles |
 | `src/profile.js` | Profile dialog |
 | `src/people.json` | The curated names |
 | `build.py` | Joins them into `index.html` |

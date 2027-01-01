@@ -1,7 +1,7 @@
 const WIKI_OVERRIDE = {};
 PEOPLE.forEach(p => { if (p[2]) WIKI_OVERRIDE[p[0]] = p[2]; });
 
-const TAB_COLORS = ['#24365f', '#4a3b1f', '#1e4a4c', '#43294a', '#2b3f66', '#3f4426', '#55262b', '#323f58'];
+const TAB_COLORS = ['#2C4A3B', '#8A6532', '#1F5C57', '#5B3A5C', '#28405C', '#5C5A2E', '#5C2A2E', '#3E4C63'];
 const CATEGORIES = ['All'].concat([...new Set(PEOPLE.map(p => p[1]))]);
 const PAGE = 24;
 
@@ -48,19 +48,71 @@ function paint(cards) {
     if (!urls[i]) return;
     const img = new Image();
     img.alt = '';
-    img.loading = 'lazy';
     img.onload = () => c.querySelector('.tab').classList.add('has-photo');
+    img.onerror = () => img.remove();
     img.src = urls[i];
     c.querySelector('.tab').appendChild(img);
   }));
 }
 
+/* ---------- lives already opened, kept on this device only ---------- */
+const seen = new Set();
+try { JSON.parse(localStorage.getItem('almanac-seen') || '[]').forEach(n => seen.add(n)); } catch (e) {}
+function showMet() {
+  const n = PEOPLE.filter(p => seen.has(p[0])).length;
+  document.getElementById('metBar').value = n;
+  document.getElementById('metText').textContent = n ? 'You have met ' + n + ' of ' + PEOPLE.length + ' lives.' : PEOPLE.length + ' lives are waiting. Open your first.';
+}
+
+/* The card grows into the profile, so the reader keeps their place. */
+function openPerson(name, category, from) {
+  const r = from && from.getBoundingClientRect();
+  openModal(name, category);
+  if (r && !still() && modalBody.animate) {
+    const m = modalBody.getBoundingClientRect();
+    modalBody.animate([
+      { transform: 'translate(' + (r.left + r.width / 2 - m.left - m.width / 2) + 'px,' + (r.top + r.height / 2 - m.top - m.height / 2) + 'px) scale(' + Math.max(r.width / m.width, 0.12) + ')', opacity: 0.4 },
+      { transform: 'none', opacity: 1 }
+    ], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  if (PEOPLE.some(p => p[0] === name)) {
+    seen.add(name);
+    try { localStorage.setItem('almanac-seen', JSON.stringify([...seen])); } catch (e) {}
+    document.querySelectorAll('.card').forEach(c => {
+      if (c.dataset.name === name && !c.classList.contains('seen')) { c.classList.add('seen'); c.insertAdjacentHTML('beforeend', '<span class="sr"> (read)</span>'); }
+    });
+    showMet();
+  }
+}
+
+/* ---------- motion switch ---------- */
+const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
+let paused = reduceQuery.matches;
+try { const v = localStorage.getItem('almanac-motion'); if (v) paused = v === 'off'; } catch (e) {}
+const still = () => paused;
+const motionListeners = [];
+const motionBtn = document.getElementById('motionBtn');
+function applyMotion() {
+  document.documentElement.classList.toggle('still', paused);
+  motionBtn.setAttribute('aria-pressed', paused);
+  motionListeners.forEach(f => f());
+}
+motionBtn.addEventListener('click', () => {
+  paused = !paused;
+  try { localStorage.setItem('almanac-motion', paused ? 'off' : 'on'); } catch (e) {}
+  applyMotion();
+});
+
+document.querySelectorAll('[data-doodle]').forEach(el => { el.innerHTML = doodle(el.dataset.doodle, '', el.dataset.box); });
+
 /* ---------- cards ---------- */
 function cardHTML(name, category) {
-  return '<button type="button" class="card" data-name="' + esc(name) + '" data-cat="' + esc(category) + '">'
+  const field = DOODLES[category] ? doodle(category, 'card-doodle') : '';
+  return '<button type="button" class="card' + (seen.has(name) ? ' seen' : '') + '" data-name="' + esc(name) + '" data-cat="' + esc(category) + '">'
+    + field + doodle('tick', 'tick')
     + '<span class="tab" style="background:' + colorFor(name) + '" aria-hidden="true">' + esc(initials(name)) + '</span>'
     + '<span class="card-name">' + esc(name) + '</span>'
-    + '<span class="card-cat">' + esc(category) + '</span></button>';
+    + '<span class="card-cat">' + esc(category) + '</span>' + (seen.has(name) ? '<span class="sr"> (read)</span>' : '') + '</button>';
 }
 function showMore() {
   const next = current.slice(shown, shown + PAGE);
@@ -154,7 +206,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalBack
 
 function wireCards(root) {
   const card = e => e.target.closest && e.target.closest('.card');
-  root.addEventListener('click', e => { const c = card(e); if (c) openModal(c.dataset.name, c.dataset.cat); });
+  root.addEventListener('click', e => { const c = card(e); if (c) openPerson(c.dataset.name, c.dataset.cat, c); });
   const warm = e => { const c = card(e); if (c && !c.__w) { c.__w = 1; const n = c.dataset.name; fast(n, WIKI_OVERRIDE[n] || n); } };
   root.addEventListener('pointerover', warm);
   root.addEventListener('touchstart', warm, { passive: true });
@@ -189,52 +241,80 @@ addEventListener('resize', () => { if (arcSize() !== lastSize) { lastSize = arcS
   if (!ctx) return;
   const idle = label.innerHTML, fields = CATEGORIES.slice(1);
   const rings = fields.map(f => PEOPLE.filter(p => p[1] === f));
-  let size = 0, points = [], hot = null;
-  function draw() {
+  let size = 0, points = [], hot = null, turn = 0, last = 0, frame = 0, visible = true, born = still() ? -1e6 : performance.now();
+
+  function draw(now) {
+    if (!size) return;
+    const c = size / 2, inner = size * 0.22, step = (size / 2 - 8 - inner) / (rings.length - 1), dot = Math.max(1.3, size / 340);
+    ctx.clearRect(0, 0, size, size);
+    points = [];
+    rings.forEach((people, r) => {
+      /* rings open one after another, then turn in alternate directions */
+      const grow = Math.min(1, Math.max(0, (now - born - r * 60) / 700)), ease = 1 - Math.pow(1 - grow, 3);
+      const radius = (inner + r * step) * (0.4 + 0.6 * ease), lit = hot && hot.ring === r;
+      const spin = turn * (r % 2 ? 1 : -1) * (1 - r / 30) + r * 0.7;
+      ctx.globalAlpha = ease;
+      ctx.beginPath();
+      ctx.arc(c, c, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = lit ? '#c9a66b' : 'rgba(22,75,59,.16)';
+      ctx.lineWidth = lit ? 6 : 1;
+      ctx.stroke();
+      ctx.beginPath();
+      people.forEach((p, i) => {
+        const a = (i / people.length) * Math.PI * 2 + spin;
+        const x = c + Math.cos(a) * radius, y = c + Math.sin(a) * radius;
+        points.push({ x, y, p, ring: r });
+        const d = seen.has(p[0]) ? dot * 1.8 : dot;
+        ctx.moveTo(x + d, y);
+        ctx.arc(x, y, d, 0, Math.PI * 2);
+      });
+      ctx.fillStyle = lit ? '#17221e' : '#164b3b';
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    if (hot) {
+      const q = points.find(x => x.p === hot.p);
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#d7ef83';
+      ctx.fill();
+      ctx.strokeStyle = '#164b3b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+  function tick(now) {
+    frame = 0;
+    if (!hot) turn += Math.min(now - (last || now), 50) * 0.000035;
+    last = now;
+    draw(now);
+    run();
+  }
+  /* Animate only while it can be seen and motion is on. */
+  function run() {
+    if (!frame && !still() && visible && modalBackdrop.classList.contains('hidden')) frame = requestAnimationFrame(tick);
+  }
+  function resize() {
     const box = cv.clientWidth, dpr = Math.min(devicePixelRatio || 1, 2);
     if (!box) return;
     size = box;
     cv.width = cv.height = Math.round(box * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, box, box);
-    const c = box / 2, inner = box * 0.2, step = (box / 2 - 6 - inner) / (rings.length - 1);
-    points = [];
-    rings.forEach((people, r) => {
-      const radius = inner + r * step, lit = hot && hot.ring === r;
-      ctx.beginPath();
-      ctx.arc(c, c, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = lit ? 'rgba(227,190,115,.75)' : 'rgba(201,164,92,.22)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      people.forEach((p, i) => {
-        const a = (i / people.length) * Math.PI * 2 + r * 0.7;
-        const x = c + Math.cos(a) * radius, y = c + Math.sin(a) * radius;
-        points.push({ x, y, p, ring: r });
-        ctx.beginPath();
-        ctx.arc(x, y, Math.max(1.1, box / 420), 0, Math.PI * 2);
-        ctx.fillStyle = lit ? '#f2d999' : '#d9cfb8';
-        ctx.fill();
-      });
-    });
-    if (hot) {
-      ctx.beginPath();
-      ctx.arc(hot.x, hot.y, 7, 0, Math.PI * 2);
-      ctx.strokeStyle = '#f2d999';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
+    draw(still() ? born + 1e5 : performance.now());
   }
+  const redraw = () => draw(still() ? born + 1e5 : performance.now());
+
   function nearest(e) {
     const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-    let best = null, d = 14 * 14;
+    let best = null, d = 16 * 16;
     points.forEach(q => { const k = (q.x - x) ** 2 + (q.y - y) ** 2; if (k < d) { d = k; best = q; } });
     return best;
   }
   function point(q) {
     hot = q;
-    label.innerHTML = q ? '<strong>' + esc(q.p[0]) + '</strong><br>' + esc(q.p[1]) : idle;
+    label.innerHTML = q ? doodle(q.p[1], 'in') + '<strong>' + esc(q.p[0]) + '</strong>' + esc(q.p[1]) : idle;
     cv.style.cursor = q ? 'pointer' : 'default';
-    draw();
+    redraw();
   }
   let touch = false;
   cv.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; });
@@ -243,20 +323,48 @@ addEventListener('resize', () => { if (arcSize() !== lastSize) { lastSize = arcS
   cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') point(null); });
   cv.addEventListener('click', e => {
     const q = nearest(e);
-    if (!q) return;
+    if (!q) { point(null); return; }
     /* Fingers are imprecise: a first tap names the point, a second opens it. */
     if (touch && (!hot || hot.p !== q.p)) { point(q); return; }
-    openModal(q.p[0], q.p[1]);
+    openPerson(q.p[0], q.p[1]);
   });
-  if (window.ResizeObserver) new ResizeObserver(() => { if (cv.clientWidth !== size) { hot = null; draw(); } }).observe(cv);
-  draw();
+  document.addEventListener('pointerdown', e => { if (hot && e.target !== cv) point(null); });
+  motionListeners.push(() => { if (still()) { cancelAnimationFrame(frame); frame = 0; redraw(); } else { last = 0; run(); } });
+  new MutationObserver(() => { last = 0; run(); redraw(); }).observe(modalBackdrop, { attributes: true });
+  if (window.IntersectionObserver) new IntersectionObserver(es => { visible = es[0].isIntersecting; last = 0; run(); }).observe(cv);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (cv.clientWidth !== size) { hot = null; resize(); } }).observe(cv);
+  resize();
+  run();
 })();
+
+/* ---------- today's life and surprise ---------- */
+(function () {
+  const now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+  /* 359 shares no factor with the list length, so each day picks a new name until all have had a turn */
+  const p = PEOPLE[(day * 359) % PEOPLE.length];
+  document.getElementById('todayName').textContent = p[0];
+  document.getElementById('todayField').innerHTML = doodle(p[1], '') + esc(p[1]);
+  document.getElementById('todayBtn').addEventListener('click', e => openPerson(p[0], p[1], e.currentTarget));
+  document.getElementById('surpriseBtn').addEventListener('click', e => {
+    const fresh = PEOPLE.filter(x => !seen.has(x[0]));
+    const pool = fresh.length ? fresh : PEOPLE, q = pool[Math.floor(Math.random() * pool.length)];
+    openPerson(q[0], q[1], e.currentTarget);
+  });
+})();
+
+/* ---------- sections draw their doodles as they arrive ---------- */
+if (window.IntersectionObserver) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('arrive'); io.unobserve(e.target); } }), { threshold: 0.15 });
+  document.querySelectorAll('main > section').forEach(s => io.observe(s));
+}
 
 document.getElementById('findBtn').addEventListener('click', () => {
   document.getElementById('explore').scrollIntoView();
   searchInput.focus({ preventScroll: true });
 });
 document.getElementById('sideCount').textContent = PEOPLE.length + ' lives · ' + (CATEGORIES.length - 1) + ' fields';
+applyMotion();
+showMet();
 wireCards(grid);
 wireCards(arc);
 renderArc();
