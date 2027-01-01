@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1630">
+<meta name="description" content="A searchable almanac of notable people. Find a name and read their story, drawn from Wikipedia and Wikidata.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://en.wikipedia.org"><link rel="preconnect" href="https://www.wikidata.org">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap">
+<title>Almanac — Every Life Leaves a Legacy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230d1630'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23c9a45c' stroke-width='2'/%3E%3Cpath d='M20 45 32 17l12 28M25 36h14' fill='none' stroke='%23c9a45c' stroke-width='3'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Almanac — Every Life Leaves a Legacy">
+<meta property="og:description" content="A searchable almanac of notable people and their stories.">
+<meta name="twitter:card" content="summary">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<div class="site-shell">
+<a class="skip" href="#explore">Skip to the collection</a>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">A</span>Almanac</a>
+  <nav aria-label="Sections"><a href="#faces">Faces</a><a href="#explore">Collection</a></nav>
+</header>
+<main id="top">
+  <section class="hero" aria-labelledby="heroTitle">
+    <p class="side left" aria-hidden="true">The human story, indexed</p>
+    <p class="side right" aria-hidden="true" id="sideCount"></p>
+    <div class="wordmark" aria-hidden="true"></div>
+    <div class="orrery">
+      <canvas id="orrery" aria-hidden="true"></canvas>
+      <p class="orrery-label" id="orreryLabel">Each point is a life.<br>Each ring is a field.</p>
+    </div>
+    <div class="hero-text">
+      <h1 id="heroTitle">Every life leaves a <em>legacy.</em></h1>
+      <div><p class="hero-copy">Explore the minds, makers and mavericks who changed how we live. One name can open an entire world.</p>
+      <div class="hero-actions"><a class="primary-btn" href="#explore">Explore the collection</a><button class="secondary-btn" type="button" id="findBtn">Find a person</button></div></div>
+    </div>
+  </section>
+
+  <section class="faces" id="faces" aria-labelledby="facesTitle">
+    <h2 id="facesTitle">Faces across the centuries</h2>
+    <p class="section-note">Choose a portrait to open the profile.</p>
+    <div class="arc" id="arc"></div>
+    <div class="arc-nav"><button type="button" id="arcPrev" aria-label="Previous portraits">←</button><span id="arcPos" aria-live="polite"></span><button type="button" id="arcNext" aria-label="Next portraits">→</button></div>
+  </section>
+
+  <section class="explore" id="explore" aria-labelledby="exploreTitle">
+    <div class="section-head"><h2 id="exploreTitle">The collection</h2><p>Search for any name, or browse by field.</p></div>
+    <div class="search-wrap"><label for="search">Search</label><input type="search" id="search" placeholder="Marie Curie, Virat Kohli, Rihanna…" autocomplete="off"></div>
+    <div class="categories" id="categories" role="group" aria-label="Fields"></div>
+    <p class="result-info" id="resultInfo" aria-live="polite"></p>
+    <p class="empty-state hidden" id="emptyState"></p>
+    <div class="grid" id="grid"></div>
+    <button type="button" class="secondary-btn more hidden" id="moreBtn">Show more names</button>
+  </section>
+</main>
+<footer class="footer"><span class="brand-mark" aria-hidden="true">A</span><p><strong>Curiosity has no category.</strong></p><p>Profiles and portraits are loaded from Wikipedia and Wikidata and are not independently checked.</p></footer>
+</div>
+<div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" id="modalBody" role="dialog" aria-modal="true"></div></div>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

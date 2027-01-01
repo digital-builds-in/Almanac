@@ -9,12 +9,13 @@ A searchable collection of notable people and their stories.
 ## What's inside
 
 - Search by name or browse by field
+- A ring chart where each point is a person and each ring is a field
 - Profile panels for each person
 - Profiles compiled from Wikipedia and Wikidata
 
 ## Data and limitations
 
-- Profile text, photos and dates are loaded live from Wikipedia and Wikidata when a profile is opened. They are not copied into this repository or independently checked.
+- Portraits are loaded live from Wikipedia as cards appear. Profile text, photos and dates are loaded from Wikipedia and Wikidata when a profile is opened. They are not copied into this repository or independently checked.
 - Each profile links to its source article. Check it before relying on a fact.
 - A network connection is needed to load profiles.
 
@@ -24,7 +25,24 @@ A searchable collection of notable people and their stories.
 python3 -m http.server 8080
 ```
 
-Then open <http://localhost:8080>. No build step.
+Then open <http://localhost:8080>, or open `index.html` directly.
+
+## Editing
+
+`index.html` is generated. Edit the files in `src/` and rebuild:
+
+```bash
+python3 build.py
+```
+
+| File | Contents |
+| --- | --- |
+| `src/template.html` | Page structure |
+| `src/styles.css` | Styles |
+| `src/app.js` | Search, cards, portraits, ring chart |
+| `src/profile.js` | Profile dialog |
+| `src/people.json` | The curated names |
+| `build.py` | Joins them into `index.html` |
 
 ## Licence
 
