@@ -11,6 +11,7 @@ function edits(a, b, limit) {
       row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], prev2[j - 2] + 1);
     }
+    if (Math.min(...row) > limit) return limit + 1;
     prev2 = prev;
     prev = row;
   }

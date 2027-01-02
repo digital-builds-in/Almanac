@@ -5,48 +5,67 @@ const SPARQL = 'https://query.wikidata.org/sparql?format=json&query=';
 const ERAS = [['Before 500', -Infinity, 500], ['500 to 1499', 500, 1500], ['1500 to 1799', 1500, 1800], ['1800s', 1800, 1900], ['1900 to 1949', 1900, 1950], ['1950 onwards', 1950, Infinity]];
 
 (function () {
-  const KEY = 'almanac-facts-v1', box = document.getElementById('exploreBody'), status = document.getElementById('historyStatus');
+  const KEY = 'almanac-facts-v2', box = document.getElementById('exploreBody'), status = document.getElementById('historyStatus');
   const start = document.getElementById('historyBtn'), tabs = document.getElementById('historyTabs');
-  let facts = null, view = 'era', choice = null, shown = 0, busy = false;
+  let facts = null, fetchedAt = 0, view = 'era', choice = null, shown = 0, busy = false;
 
   try {
     const saved = JSON.parse(readStore(KEY) || 'null');
-    if (saved && Date.now() - saved.at < 30 * 864e5 && saved.count === PEOPLE.length) facts = saved.data;
+    if (saved && Date.now() - saved.at < 30 * 864e5 && saved.count === PEOPLE.length) { facts = saved.data; fetchedAt = saved.at; }
   } catch (e) { facts = null; }
+  const missing = () => PEOPLE.filter(p => !facts || !facts[p[0]]);
 
-  async function gather() {
-    const titles = PEOPLE.map(p => WIKI_OVERRIDE[p[0]] || p[0]), byId = new Map(), out = {};
-    let failed = 0;
-    for (let i = 0; i < titles.length; i += 50) {
-      status.textContent = 'Step 1 of 2: matching names, ' + Math.min(i + 50, titles.length) + ' of ' + titles.length;
+  /* Runs the jobs with only a few in flight, to be quick without crowding Wikimedia. */
+  async function pool(jobs, size) {
+    let next = 0;
+    await Promise.all(Array.from({ length: size }, async () => { while (next < jobs.length) await jobs[next++](); }));
+  }
+  const chunk = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
+
+  /* A person can come back as several rows, each with gaps. Birthplace and country stay paired. */
+  function merge(into, row) {
+    const m = row.born && /^(-?\d+)-/.exec(row.born.value);
+    const place = row.place ? row.place.value : '', country = row.country ? row.country.value : '';
+    if (into[0] === null && m) into[0] = +m[1];
+    if ((country && !into[2]) || (place && !into[1])) { into[1] = place; into[2] = country; }
+  }
+
+  /* Looks up only the people passed in. Anyone answered for is recorded, even with no data. */
+  async function gather(need) {
+    const byId = new Map(), out = {};
+    let done = 0;
+    await pool(chunk(need, 50).map(batch => async () => {
+      const titles = batch.map(p => WIKI_OVERRIDE[p[0]] || p[0]);
       try {
-        const batch = titles.slice(i, i + 50);
-        const q = (await jf(WPQ + 'prop=pageprops&ppprop=wikibase_item&titles=' + encodeURIComponent(batch.join('|')))).query || {};
+        const q = (await jf(WPQ + 'prop=pageprops&ppprop=wikibase_item&titles=' + encodeURIComponent(titles.join('|')))).query || {};
         const hop = new Map((q.normalized || []).concat(q.redirects || []).map(x => [x.from, x.to]));
         const id = new Map((q.pages || []).map(p => [p.title, p.pageprops && p.pageprops.wikibase_item]));
-        batch.forEach((title, k) => {
+        titles.forEach((title, k) => {
           let t = title;
           for (let n = 0; n < 3 && hop.has(t); n++) t = hop.get(t);
-          if (/^Q\d+$/.test(id.get(t) || '')) byId.set(id.get(t), PEOPLE[i + k][0]);
+          const qid = id.get(t), name = batch[k][0];
+          if (!/^Q\d+$/.test(qid || '')) out[name] = [null, '', ''];
+          else byId.set(qid, (byId.get(qid) || []).concat(name));
         });
-      } catch (e) { failed++; }
-    }
+      } catch (e) { /* these names stay missing and can be retried */ }
+      done += batch.length;
+      status.textContent = 'Step 1 of 2: matching names, ' + done + ' of ' + need.length;
+    }), 3);
     const all = [...byId.keys()];
-    for (let i = 0; i < all.length; i += 150) {
-      status.textContent = 'Step 2 of 2: reading dates and places, ' + Math.min(i + 150, all.length) + ' of ' + all.length;
-      const query = 'SELECT ?p ?born ?place ?country WHERE { VALUES ?p { ' + all.slice(i, i + 150).map(x => 'wd:' + x).join(' ') + ' } '
+    done = 0;
+    await pool(chunk(all, 150).map(batch => async () => {
+      const query = 'SELECT ?p ?born ?place ?country WHERE { VALUES ?p { ' + batch.map(x => 'wd:' + x).join(' ') + ' } '
         + 'OPTIONAL { ?p wdt:P569 ?born } OPTIONAL { ?p wdt:P19 ?b . ?b rdfs:label ?place FILTER(LANG(?place) = "en") '
         + 'OPTIONAL { ?b wdt:P17 ?c . ?c rdfs:label ?country FILTER(LANG(?country) = "en") } } }';
       try {
-        (await jf(SPARQL + encodeURIComponent(query))).results.bindings.forEach(r => {
-          const name = byId.get(r.p.value.split('/').pop());
-          if (!name || out[name]) return;
-          const m = r.born && /^(-?\d+)-/.exec(r.born.value);
-          out[name] = [m ? +m[1] : null, r.place ? r.place.value : '', r.country ? r.country.value : ''];
-        });
-      } catch (e) { failed++; }
-    }
-    return { out, failed };
+        const rows = (await jf(SPARQL + encodeURIComponent(query))).results.bindings, found = new Map(batch.map(x => [x, [null, '', '']]));
+        rows.forEach(r => { const f = found.get(r.p.value.split('/').pop()); if (f) merge(f, r); });
+        found.forEach((f, qid) => byId.get(qid).forEach(name => { out[name] = f; }));
+      } catch (e) { /* these names stay missing and can be retried */ }
+      done += batch.length;
+      status.textContent = 'Step 2 of 2: reading dates and places, ' + done + ' of ' + all.length;
+    }), 2);
+    return out;
   }
 
   function groups() {
@@ -92,24 +111,30 @@ const ERAS = [['Before 500', -Infinity, 500], ['500 to 1499', 500, 1500], ['1500
       + (shown < group.people.length ? '<button type="button" class="secondary-btn" id="groupMore">Show more</button>' : '') + '</div>';
   }
 
+  /* Shows what has arrived, and offers another try for whatever has not. */
+  function show() {
+    const left = missing().length;
+    start.classList.toggle('hidden', !left);
+    start.textContent = 'Load the missing names';
+    status.textContent = left ? left + ' names have not loaded yet, so this view is incomplete.' : '';
+    tabs.classList.remove('hidden');
+    render();
+  }
+
   async function load() {
     if (busy) return;
     busy = true;
     start.disabled = true;
     status.textContent = 'Starting…';
-    const { out, failed } = await gather();
+    const out = await gather(missing());
     busy = false;
     start.disabled = false;
-    if (!Object.keys(out).length) {
-      status.textContent = 'The history data could not be loaded. Check your connection and try again.';
-      return;
+    if (Object.keys(out).length) {
+      facts = Object.assign({}, facts, out);
+      fetchedAt = fetchedAt || Date.now();
+      writeStore(KEY, JSON.stringify({ at: fetchedAt, count: PEOPLE.length, data: facts }));
     }
-    facts = out;
-    status.textContent = failed ? 'Some groups failed to load, so this view is incomplete.' : '';
-    if (failed) start.textContent = 'Load the missing names';
-    else { start.classList.add('hidden'); writeStore(KEY, JSON.stringify({ at: Date.now(), count: PEOPLE.length, data: facts })); }
-    tabs.classList.remove('hidden');
-    render();
+    if (facts) show(); else status.textContent = 'The history data could not be loaded. Check your connection and try again.';
   }
 
   start.addEventListener('click', load);
@@ -135,5 +160,5 @@ const ERAS = [['Before 500', -Infinity, 500], ['500 to 1499', 500, 1500], ['1500
       if (shown >= group.people.length) e.target.remove();
     }
   });
-  if (facts) { start.classList.add('hidden'); tabs.classList.remove('hidden'); render(); }
+  if (facts) show();
 })();

@@ -42,9 +42,15 @@ async function thumbs(names) {
         const q = j.query || {}, hop = new Map();
         (q.normalized || []).concat(q.redirects || []).forEach(x => hop.set(x.from, x.to));
         const src = new Map((q.pages || []).map(p => [p.title, p.thumbnail && p.thumbnail.source]));
-        return title => { let t = title; for (let k = 0; k < 3 && hop.has(t); k++) t = hop.get(t); return src.get(t) || null; };
+        const part = new Set((q.redirects || []).filter(x => x.tofragment).map(x => x.from));
+        return (title, name) => {
+          let t = title, whole = true;
+          for (let k = 0; k < 3 && hop.has(t); k++) { whole = whole && !part.has(t); t = hop.get(t); }
+          if (t !== title && whole && src.has(t)) link(t, name);
+          return src.get(t) || null;
+        };
       });
-    batch.forEach((n, k) => THUMBS.set(n, job.then(get => get(titles[k])).catch(() => { THUMBS.delete(n); return null; })));
+    batch.forEach((n, k) => THUMBS.set(n, job.then(get => get(titles[k], n)).catch(() => { THUMBS.delete(n); return null; })));
   }
   return Promise.all(names.map(n => THUMBS.get(n)));
 }
@@ -68,7 +74,6 @@ function paint(cards) { if (near) cards.forEach(c => near.observe(c)); else fill
 
 /* ---------- lives already opened, kept on this device only ---------- */
 const seen = new Set();
-try { JSON.parse(localStorage.getItem('almanac-seen') || '[]').forEach(n => seen.add(n)); } catch (e) {}
 function showMet() {
   const n = PEOPLE.filter(p => seen.has(p[0])).length;
   document.getElementById('metBar').max = PEOPLE.length;
@@ -79,6 +84,8 @@ function showMet() {
 /* The card grows into the profile, so the reader keeps their place. */
 function openPerson(name, category, from, byKeyboard) {
   const r = from && from.getBoundingClientRect();
+  name = canon(name);
+  category = KNOWN.get(name) || category;
   openModal(name, category);
   if (!byKeyboard) { modalBody.tabIndex = -1; modalBody.focus({ preventScroll: true }); }
   if (r && !still() && modalBody.animate) {
@@ -88,14 +95,16 @@ function openPerson(name, category, from, byKeyboard) {
       { transform: 'none', opacity: 1 }
     ], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
-  if (PEOPLE.some(p => p[0] === name)) {
-    seen.add(name);
-    try { localStorage.setItem('almanac-seen', JSON.stringify([...seen])); } catch (e) {}
-    document.querySelectorAll('.card').forEach(c => {
-      if (c.dataset.name === name && !c.classList.contains('seen')) { c.classList.add('seen'); c.insertAdjacentHTML('beforeend', '<span class="sr"> (read)</span>'); }
-    });
-    showMet();
-  }
+  markSeen(name);
+}
+function markSeen(name) {
+  if (!KNOWN.has(name)) return;
+  seen.add(name);
+  writeStore('almanac-seen', JSON.stringify([...seen]));
+  document.querySelectorAll('.card').forEach(c => {
+    if (c.dataset.name === name && !c.classList.contains('seen')) { c.classList.add('seen'); c.insertAdjacentHTML('beforeend', '<span class="sr"> (read)</span>'); }
+  });
+  showMet();
 }
 
 /* ---------- motion follows the device setting ---------- */
@@ -141,6 +150,15 @@ function cardHTML(name, category) {
 function showMore() {
   const next = current.slice(shown, shown + PAGE);
   const start = grid.children.length;
+  grid.insertAdjacentHTML('beforeend', next.map(p => cardHTML(p[0], p[1])).join(''));
+  shown += next.length;
+  paint([...grid.children].slice(start));
+  moreBtn.classList.toggle('hidden', shown >= current.length);
+}
+/* Adds to the end of the list without redrawing the cards already on screen. */
+function appendToList(more) {
+  current = current.concat(more);
+  const next = current.slice(shown, Math.max(shown, PAGE)), start = grid.children.length;
   grid.insertAdjacentHTML('beforeend', next.map(p => cardHTML(p[0], p[1])).join(''));
   shown += next.length;
   paint([...grid.children].slice(start));
@@ -211,23 +229,26 @@ async function runSearch(query) {
       } catch (e) { unfiltered = true; }
     }
     if (myToken !== searchToken) return;
-    const known = new Set(local.map(p => fold(WIKI_OVERRIDE[p[0]] || p[0])));
-    extra = pages.filter(pg => !known.has(fold(pg.title)))
-      .map(pg => [pg.title, (pg.terms && pg.terms.description && pg.terms.description[0]) || 'From Wikipedia']);
+    const have = new Set(local.map(p => p[0]));
+    pages.forEach(pg => {
+      const name = canon(pg.title);
+      if (have.has(name)) return;
+      have.add(name);
+      extra.push([name, KNOWN.get(name) || (pg.terms && pg.terms.description && pg.terms.description[0]) || 'From Wikipedia']);
+    });
   } catch (e) {
     if (myToken !== searchToken) return;
     offline = true;
   }
   resultInfo.classList.remove('loading');
-  const combined = local.concat(extra);
-  if (extra.length) setList(combined);
-  if (!combined.length) {
+  if (extra.length) appendToList(extra);
+  if (!current.length) {
     emptyState.textContent = offline ? 'Live search is offline and "' + query + '" is not in the collection. Check your connection.' : 'No person found for "' + query + '". Try a fuller name, another spelling, or a field such as Mathematics.';
     emptyState.classList.remove('hidden');
     resultInfo.textContent = '';
     return;
   }
-  resultInfo.textContent = combined.length + ' result' + (combined.length === 1 ? '' : 's') + ' for "' + query + '".'
+  resultInfo.textContent = current.length + ' result' + (current.length === 1 ? '' : 's') + ' for "' + query + '".'
     + (offline ? ' Live search is offline, so only the collection was searched.' : '')
     + (unfiltered ? ' Some Wikipedia results may not be people.' : '');
 }
@@ -248,7 +269,7 @@ function wireCards(root) {
 }
 
 /* ---------- arc of portraits ---------- */
-const FACES = ['Marie Curie', 'Leonardo da Vinci', 'Albert Einstein', 'Frida Kahlo', 'Nelson Mandela', 'Ada Lovelace', 'Rabindranath Tagore', 'Charles Darwin', 'Mahatma Gandhi', 'William Shakespeare', 'Srinivasa Ramanujan', 'Wolfgang Amadeus Mozart', 'Florence Nightingale', 'Isaac Newton', 'Cleopatra', 'Nikola Tesla', 'Pelé', 'B.R. Ambedkar', 'Socrates', 'Rosalind Franklin', 'Vincent van Gogh']
+const FACES = ['Marie Curie', 'Leonardo da Vinci', 'Albert Einstein', 'Frida Kahlo', 'Nelson Mandela', 'Ada Lovelace', 'Rabindranath Tagore', 'Charles Darwin', 'Mahatma Gandhi', 'William Shakespeare', 'Srinivasa Ramanujan', 'Wolfgang Amadeus Mozart', 'Florence Nightingale', 'Isaac Newton', 'Cleopatra', 'Nikola Tesla', 'Pelé', 'B. R. Ambedkar', 'Socrates', 'Rosalind Franklin', 'Vincent van Gogh']
   .map(n => PEOPLE.find(p => p[0] === n)).filter(Boolean);
 const arc = document.getElementById('arc');
 let arcStart = 0;
@@ -403,8 +424,11 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 /* ---------- today's life and surprise ---------- */
 (function () {
   const now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
-  /* 359 shares no factor with the list length, so each day picks a new name until all have had a turn */
-  const p = PEOPLE[(day * 359) % PEOPLE.length];
+  /* A stride with no factor in common with the list length visits every name once before repeating. */
+  const gcd = (x, y) => y ? gcd(y, x % y) : x;
+  let stride = 359;
+  while (gcd(stride, PEOPLE.length) !== 1) stride++;
+  const p = PEOPLE[(day * stride) % PEOPLE.length];
   document.getElementById('todayName').textContent = p[0];
   document.getElementById('todayField').innerHTML = doodle(p[1], '') + esc(p[1]);
   document.getElementById('todayBtn').addEventListener('click', e => openPerson(p[0], p[1], e.currentTarget, e.detail === 0));

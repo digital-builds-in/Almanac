@@ -7,8 +7,50 @@ function writeStore(key, value) {
 function readList(key) {
   try { const v = JSON.parse(readStore(key) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch (e) { return []; }
 }
+/* One key per person. A collection name, its article title, its other spellings and any
+   redirect title learned from Wikipedia all lead to the same read mark, favourite and note. */
+const MEM = {};
+const KNOWN = new Map(PEOPLE.map(p => [p[0], p[1]]));
+const keyOf = s => fold(s) || s;
+const KEYS = new Map();
+/* One-word nicknames work in search but are too loose to identify someone by. */
+PEOPLE.forEach(p => [WIKI_OVERRIDE[p[0]]].concat((ALIASES[p[0]] || []).filter(a => a.includes(' '))).filter(Boolean).forEach(t => KEYS.set(keyOf(t), p[0])));
+PEOPLE.forEach(p => KEYS.set(keyOf(p[0]), p[0]));
+let learned = [];
+try { learned = Object.entries(JSON.parse(readStore('almanac-titles') || '{}')).filter(x => KNOWN.has(x[1])); } catch (e) { learned = []; }
+learned.forEach(([k, name]) => { if (!KEYS.has(k)) KEYS.set(k, name); });
+const canon = name => KNOWN.has(name) ? name : KEYS.get(keyOf(name)) || name;
+const noteFor = name => { const k = 'almanac-reflection:' + name; return MEM[k] !== undefined ? MEM[k] : readStore(k) || ''; };
+
 const favourites = new Set(readList('almanac-favs'));
+readList('almanac-seen').forEach(n => seen.add(n));
 const isFavourite = name => favourites.has(name);
+/* Moves anything saved under another title to the canonical name. Two notes are joined, never dropped. */
+function rekey() {
+  [[seen, 'almanac-seen'], [favourites, 'almanac-favs']].forEach(([set, key]) => {
+    const old = [...set].filter(n => canon(n) !== n);
+    old.forEach(n => { set.delete(n); set.add(canon(n)); });
+    if (old.length) writeStore(key, JSON.stringify([...set]));
+  });
+  Object.keys(notes()).filter(n => canon(n) !== n).forEach(n => {
+    const to = canon(n), mine = noteFor(to), other = noteFor(n);
+    const joined = !mine ? other : !other || mine === other ? mine : mine + '\n\n' + other;
+    MEM['almanac-reflection:' + to] = joined;
+    if (writeStore('almanac-reflection:' + to, joined)) writeStore('almanac-reflection:' + n, null);
+    MEM['almanac-reflection:' + n] = '';
+  });
+}
+/* Records that an article title belongs to someone in the collection. */
+function link(title, name) {
+  const k = keyOf(title);
+  if (!KNOWN.has(name) || KEYS.has(k)) return;
+  KEYS.set(k, name);
+  learned.push([k, name]);
+  writeStore('almanac-titles', JSON.stringify(Object.fromEntries(learned)));
+  rekey();
+  renderJournal();
+  showMet();
+}
 function toggleFavourite(name) {
   if (favourites.has(name)) favourites.delete(name); else favourites.add(name);
   writeStore('almanac-favs', JSON.stringify([...favourites]));
@@ -65,3 +107,4 @@ function renderJournal() {
     renderJournal();
   });
 })();
+rekey();

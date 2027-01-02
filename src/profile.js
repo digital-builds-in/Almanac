@@ -15,7 +15,6 @@ const TOPICS = [
   ['pHard', 'Challenges and controversies', /(controvers|criticism|challenges|allegation|legal issues|arrest|imprisonment|persecution)/i],
   ['pLegacy', 'Legacy and influence', /(legacy|impact|influence|in popular culture|cultural depictions|commemoration)/i]
 ];
-const MEM = {};
 let modalToken = 0, lastFocus = null;
 const $ = id => document.getElementById(id);
 
@@ -120,7 +119,7 @@ const CACHE = new Map();
 function fast(title) {
   if (CACHE.has(title)) return CACHE.get(title);
   const T = encodeURIComponent(title);
-  const wp = jf(WPQ + 'prop=extracts|pageprops|pageimages|description&exintro=1&explaintext=1&ppprop=wikibase_item|disambiguation&piprop=thumbnail|name&pithumbsize=480&titles=' + T);
+  const wp = jf(WPQ + 'prop=extracts|pageprops|pageimages|description|redirects&rdlimit=max&rdnamespace=0&rdprop=title|fragment&exintro=1&explaintext=1&ppprop=wikibase_item|disambiguation&piprop=thumbnail|name&pithumbsize=480&titles=' + T);
   const entry = { wp, wd: wikidata('sites=enwiki&normalize=1&titles=' + T).catch(() => null), full: null };
   wp.catch(() => CACHE.delete(title));
   CACHE.set(title, entry);
@@ -133,7 +132,7 @@ const fullText = (c, title) => c.full || (c.full = jf(WPQ + 'prop=extracts&expla
 
 /* ---------- the dialog ---------- */
 function openModal(name, category) {
-  const tok = ++modalToken, title = WIKI_OVERRIDE[name] || name, id = 'reflection-' + tok, rk = 'almanac-reflection:' + name;
+  const tok = ++modalToken, title = WIKI_OVERRIDE[name] || name, id = 'reflection-' + tok;
   if (modalBackdrop.classList.contains('hidden')) lastFocus = document.activeElement;
   modalBackdrop.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
@@ -144,20 +143,20 @@ function openModal(name, category) {
   modalBody.innerHTML = '<button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">×</button>'
     + '<div class="profile-head"><div class="profile-monogram" id="profilePortraitFallback" style="background:' + colorFor(name) + '">' + esc(initials(name)) + '</div>'
     + '<div><div class="profile-eyebrow">Almanac profile</div><h2 class="modal-name" id="profileTitle">' + esc(name) + '</h2><p class="modal-desc" id="modalDesc">' + esc(category) + '</p><div class="profile-dates" id="dates"></div>'
-    + '<button type="button" class="fav-btn" id="favBtn" aria-pressed="' + isFavourite(name) + '">' + doodle('heart') + '<span>Favourite</span></button></div></div>'
+    + '<button type="button" class="fav-btn" id="favBtn" aria-pressed="' + isFavourite(canon(name)) + '">' + doodle('heart') + '<span>Favourite</span></button></div></div>'
     + '<p class="editorial-note">Text below is excerpted from Wikipedia. Almanac chooses the headings and does not verify the content.</p>'
     + '<div class="profile-grid">' + panel('pOrigin', 'Birth and origin', 'full', sk) + panel('pSum', 'Introduction', 'wide', sk) + panel('pGlance', 'Life at a glance', '', sk)
-    + panel('pTime', 'Life timeline', 'full hidden') + TOPICS.map(t => panel(t[0], t[1], 'half hidden')).join('')
-    + panel('pWorks', 'Notable works', 'half hidden') + panel('pStory', 'More of the story', 'full hidden') + panel('pLinks', 'Documented connections', 'full hidden')
+    + panel('pTime', 'Life timeline', 'full hidden') + TOPICS.map(t => panel(t[0], t[1], 'full hidden')).join('')
+    + panel('pWorks', 'Notable works', 'full hidden') + panel('pStory', 'More of the story', 'full hidden') + panel('pLinks', 'Documented connections', 'full hidden')
     + panel('pRelated', 'More from this field', 'full hidden') + panel('pRead', 'Further reading and sources', 'full hidden')
     + '<section class="profile-panel full"><h3 class="panel-label">Your reflection</h3><div class="reflection-box"><label for="' + id + '">What do you think about ' + esc(name) + ' or their ideas?</label><textarea id="' + id + '" maxlength="4000" placeholder="Write a note, a question, or what you agree or disagree with"></textarea><div class="reflection-actions"><small>Saved only in this browser on this device.</small><button type="button" id="saveReflection">Save reflection</button></div><div class="reflection-saved" id="reflectionSaved" aria-live="polite"></div></div></section></div>';
   const ta = $(id);
-  ta.value = MEM[rk] !== undefined ? MEM[rk] : readStore(rk) || '';
+  ta.value = noteFor(canon(name));
   $('modalCloseBtn').addEventListener('click', closeModal);
   $('modalCloseBtn').focus();
-  $('favBtn').addEventListener('click', e => e.currentTarget.setAttribute('aria-pressed', toggleFavourite(name)));
+  $('favBtn').addEventListener('click', e => e.currentTarget.setAttribute('aria-pressed', toggleFavourite(canon(name))));
   $('saveReflection').addEventListener('click', () => {
-    const v = ta.value.trim();
+    const v = ta.value.trim(), rk = 'almanac-reflection:' + canon(name);
     MEM[rk] = v;
     const ok = writeStore(rk, v || null);
     $('reflectionSaved').textContent = !v ? 'Note cleared.' : ok ? 'Saved on this device.' : 'Your browser would not store this. It is kept until you close the page.';
@@ -196,6 +195,22 @@ modalBody.addEventListener('click', e => {
   modalBody.scrollTop = 0;
 });
 
+/* A search result or connection can use a different article title from the collection.
+   The article's own redirects reveal who it is, and the open dialog then adopts that person's state. */
+function identify(name, p) {
+  const mine = canon(name);
+  if (KNOWN.has(mine)) { link(p.title, mine); return; }
+  const who = [p.title].concat((p.redirects || []).filter(x => !x.fragment).map(x => x.title)).map(canon).find(n => KNOWN.has(n));
+  if (!who) return;
+  const ta = modalBody.querySelector('textarea'), before = noteFor(mine), typed = ta.value;
+  link(name, who);
+  link(p.title, who);
+  markSeen(who);
+  const now = noteFor(who);
+  ta.value = typed === before ? now : now && !typed.includes(now) ? now + '\n\n' + typed : typed;
+  $('favBtn').setAttribute('aria-pressed', isFavourite(who));
+}
+
 async function load(name, title, category, tok) {
   const live = () => tok === modalToken, c = fast(title);
   const j = await c.wp;
@@ -203,6 +218,7 @@ async function load(name, title, category, tok) {
   const p = ((j.query || {}).pages || [])[0];
   if (!p || p.missing || !p.extract) throw new Error('missing');
   if (p.pageprops && 'disambiguation' in p.pageprops) throw new Error('ambiguous');
+  identify(name, p);
   const lead = p.extract.trim(), full = fullText(c, title).catch(() => '');
 
   if (p.thumbnail) {

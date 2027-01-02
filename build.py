@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import re
 from pathlib import Path
 
 SRC = Path(__file__).parent / "src"
@@ -17,6 +18,12 @@ names = [p[0].lower() for p in people]
 dupes = sorted({n for n in names if names.count(n) > 1})
 if dupes:
     raise SystemExit(f"duplicate names in people.json: {dupes}")
+
+listed = {p[0] for p in people}
+faces = re.search(r"const FACES = \[(.*?)\]", read("app.js")).group(1)
+unknown = [n for n in re.findall(r"'([^']*)'", faces) + list(json.loads(read("aliases.json"))) if n not in listed]
+if unknown:
+    raise SystemExit(f"names in FACES or aliases.json that are not in people.json: {unknown}")
 
 aliases = "const ALIASES = " + json.dumps(json.loads(read("aliases.json")), ensure_ascii=False, separators=(",", ":")) + ";\n"
 data = aliases + "const PEOPLE = " + json.dumps(people, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
