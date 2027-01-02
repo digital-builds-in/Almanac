@@ -16,7 +16,7 @@
 <meta property="og:description" content="A searchable almanac of notable people and their stories.">
 <meta property="og:image" content="https://digital-builds-in.github.io/Almanac/screenshot.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 <script>/* Set the theme before the first paint so the page never flashes. */
 (function () {
   let t = null;
@@ -33,7 +33,7 @@
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">A</span>Almanac</a>
   <nav aria-label="Sections"><a href="#faces">Faces</a><a href="#explore">Collection</a><a href="#history">History</a><a href="#journal">Journal</a><button type="button" id="themeBtn" class="theme-btn" aria-pressed="false" aria-label="Dark mode"><span data-doodle="moon"></span><span data-doodle="sun"></span></button></nav>
 </header>
-<main id="top">
+<main id="top" tabindex="-1">
   <section class="hero" aria-labelledby="heroTitle">
     <p class="side left" aria-hidden="true">The human story, indexed</p>
     <p class="side right" aria-hidden="true" id="sideCount"></p>
@@ -88,12 +88,22 @@
   <section class="journal" id="journal" aria-labelledby="journalTitle">
     <div class="section-head"><h2 id="journalTitle">Your journal</h2><p>Kept in this browser on this device only. No account. Clearing site data erases it.</p></div>
     <div class="journal-grid" id="journalBody"></div>
-    <div class="journal-actions"><button type="button" class="secondary-btn" id="exportBtn">Download a copy</button><button type="button" class="secondary-btn" id="clearBtn">Erase journal</button></div>
+    <div class="journal-actions"><button type="button" class="secondary-btn" id="exportBtn">Download a copy</button><button type="button" class="secondary-btn" id="importBtn">Restore from a copy</button><input type="file" id="importFile" class="hidden" accept="application/json,.json" aria-label="Journal file"><button type="button" class="secondary-btn" id="clearBtn">Erase journal</button></div>
+    <p class="result-info" id="journalStatus" role="status"></p>
+    <button type="button" class="primary-btn hidden" id="importAdd">Add to journal</button>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="aboutTitle">
+    <div class="section-head"><h2 id="aboutTitle">About this archive</h2><p>Where it comes from and what it cannot tell you.</p></div>
+    <details><summary>How names are chosen</summary><p>The list is an editorial selection made for this project. It is not a ranking or a complete record, and inclusion is not praise. It leans towards people who are well documented in English, and some fields, regions and periods are far better represented than others. The Birthplaces view shows where it leans.</p><p id="aboutCounts"></p></details>
+    <details><summary>Sources and licences</summary><p>Profile text is excerpted from <a href="https://en.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Facts come from <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a> under CC0. Each portrait has its own author and licence, linked from its profile. The code is under the MIT License.</p></details>
+    <details><summary>Accuracy</summary><p>Almanac does not verify what it shows. Public sources can be incomplete, disputed or wrong. A missing fact or connection means it was not found, not that it did not happen. Check the linked source before relying on anything.</p></details>
+    <details><summary>Privacy</summary><p>There are no accounts, analytics or adverts. Your journal stays in this browser. Loading pages, pictures and searches sends requests to Wikimedia and Google Fonts, which can see your IP address and what was asked for.</p></details>
   </section>
 </main>
-<footer class="footer"><span class="brand-mark" aria-hidden="true">A</span><p><strong>Curiosity has no category.</strong></p><p>Text and portraits come from Wikipedia and Wikimedia, facts from Wikidata. Nothing is independently verified. Each profile links to its sources and the portrait’s licence.</p></footer>
+<footer class="footer"><span class="brand-mark" aria-hidden="true">A</span><p><strong>Curiosity has no category.</strong></p><p>Text and portraits come from Wikipedia and Wikimedia, facts from Wikidata. Nothing is independently verified. Each profile links to its sources and the portrait’s licence.</p><p><a href="#about">About, sources and privacy</a></p></footer>
 </div>
 <div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" id="modalBody" role="dialog" aria-modal="true"></div></div>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -1,10 +1,16 @@
 /* Almanac. The names live in people.json; everything else about a person is fetched when asked. */
-fetch('people.json')
+fetch('people.json?v=3')
   .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
   .then(start)
   .catch(() => { document.getElementById('resultInfo').textContent = 'The list of names could not be loaded. Check your connection and reload the page.'; });
 
-function start({ people: PEOPLE, aliases: ALIASES }) {
+function start(data) {
+/* Rows that are malformed or repeated are dropped rather than breaking the page. */
+const listedNames = new Set();
+const PEOPLE = data.people.filter(p => Array.isArray(p) && typeof p[0] === 'string' && p[0].trim() && typeof p[1] === 'string'
+  && !listedNames.has(p[0].toLowerCase()) && listedNames.add(p[0].toLowerCase()));
+if (!PEOPLE.length) throw new Error('empty');
+const ALIASES = data.aliases || {};
 /* Hand-drawn doodles, one per field, plus a few extras. 64 x 64 viewBox, stroke only. */
 const DOODLES = {
   'Mathematics': 'M10 54h44L10 12zM18 46V32l15 14zM38 14h18M47 5v18',
@@ -75,7 +81,7 @@ async function thumbs(names) {
   const need = names.filter(n => !THUMBS.has(n));
   for (let i = 0; i < need.length; i += 40) {
     const batch = need.slice(i, i + 40), titles = batch.map(n => WIKI_OVERRIDE[n] || n);
-    const job = jf('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilimit=50&titles=' + encodeURIComponent(titles.join('|')))
+    const job = jf('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=330&pilimit=50&titles=' + encodeURIComponent(titles.join('|')))
       .then(j => {
         const q = j.query || {}, hop = new Map();
         (q.normalized || []).concat(q.redirects || []).forEach(x => hop.set(x.from, x.to));
@@ -233,27 +239,30 @@ catRow.addEventListener('click', e => {
   if (!b) return;
   cancelSearch();
   setCategory(b.dataset.cat);
-  searchInput.value = '';
-  renderCurated();
+  search(0);
 });
 
-searchInput.addEventListener('input', () => {
+/* The chosen field stays as a filter while typing. Wikipedia is only searched across all fields. */
+function search(delay) {
   cancelSearch();
   const q = searchInput.value.trim();
-  setCategory('All');
   if (!q) { renderCurated(); return; }
-  searchTimer = setTimeout(() => runSearch(q), 250);
-});
+  searchTimer = setTimeout(() => runSearch(q), delay);
+}
+searchInput.addEventListener('input', () => search(250));
+searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') search(0); });
 
 async function runSearch(query) {
   const myToken = ++searchToken;
-  const local = findPeople(query);
+  const inField = activeCategory === 'All' ? '' : activeCategory;
+  const local = findPeople(query).filter(p => !inField || p[1] === inField);
+  const remote = !inField && query.length > 1;
   resultInfo.textContent = 'Searching for "' + query + '"…';
   resultInfo.classList.add('loading');
   emptyState.classList.add('hidden');
   setList(local);
   let extra = [], offline = false, unfiltered = false;
-  try {
+  if (remote) try {
     const data = await jf('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(query) + '&gsrlimit=20&prop=pageterms|pageprops&ppprop=wikibase_item|disambiguation&format=json&origin=*');
     if (myToken !== searchToken) return;
     let pages = data.query ? Object.values(data.query.pages).sort((a, b) => a.index - b.index) : [];
@@ -281,19 +290,20 @@ async function runSearch(query) {
   resultInfo.classList.remove('loading');
   if (extra.length) appendToList(extra);
   if (!current.length) {
-    emptyState.textContent = offline ? 'Live search is offline and "' + query + '" is not in the collection. Check your connection.' : 'No person found for "' + query + '". Try a fuller name, another spelling, or a field such as Mathematics.';
+    emptyState.textContent = inField ? 'No match for "' + query + '" in ' + inField + '. Choose All to search every field and Wikipedia.' : offline ? 'Live search is offline and "' + query + '" is not in the collection. Check your connection.' : 'No person found for "' + query + '". Try a fuller name, another spelling, or a field such as Mathematics.';
     emptyState.classList.remove('hidden');
     resultInfo.textContent = '';
     return;
   }
-  resultInfo.textContent = current.length + ' result' + (current.length === 1 ? '' : 's') + ' for "' + query + '".'
+  resultInfo.textContent = current.length + ' result' + (current.length === 1 ? '' : 's') + ' for "' + query + '"' + (inField ? ' in ' + inField + '. Choose All to include Wikipedia.' : '.')
     + (offline ? ' Live search is offline, so only the collection was searched.' : '')
     + (unfiltered ? ' Some Wikipedia results may not be people.' : '');
 }
 
 /* ---------- profile dialog ---------- */
 /* ---------- name matching that forgives accents, punctuation, other names and small typos ---------- */
-const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const LETTERS = { ø: 'o', ł: 'l', đ: 'd', ð: 'd', æ: 'ae', œ: 'oe', ß: 'ss', þ: 'th', ı: 'i' };
+const fold = s => s.toLowerCase().replace(/[øłđðæœßþı]/g, c => LETTERS[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 /* Number of single-letter edits between two words, giving up once it passes the limit. */
 function edits(a, b, limit) {
@@ -421,8 +431,64 @@ function renderJournal() {
     const chip = e.target.closest('.person-chip');
     if (chip) openPerson(chip.dataset.name, chip.dataset.cat, chip, e.detail === 0);
   });
+  /* Another tab may have changed the journal. Its copy is the newer one. */
+  addEventListener('storage', e => {
+    if (e.key && !/^almanac-(favs|seen|reflection:)/.test(e.key)) return;
+    Object.keys(MEM).filter(k => !e.key || k === e.key).forEach(k => delete MEM[k]);
+    favourites.clear();
+    readList('almanac-favs').forEach(n => favourites.add(n));
+    readList('almanac-seen').forEach(n => seen.add(n));
+    renderJournal();
+    showMet();
+  });
+
+  /* Restoring: the file is checked first, shown as counts, and only added to what is there. */
+  const file = document.getElementById('importFile'), add = document.getElementById('importAdd'), info = document.getElementById('journalStatus');
+  let pending = null;
+  const names = v => Array.isArray(v) ? v.filter(n => typeof n === 'string' && n.trim() && n.length <= 150).slice(0, 2000) : [];
+  function check(text) {
+    const d = JSON.parse(text);
+    if (!d || typeof d !== 'object' || Array.isArray(d) || (!d.favourites && !d.reflections)) throw new Error('shape');
+    const r = d.reflections && typeof d.reflections === 'object' && !Array.isArray(d.reflections) ? d.reflections : {};
+    const reflections = Object.entries(r).filter(([n, v]) => n.trim() && n.length <= 150 && typeof v === 'string' && v.trim() && v.length <= 20000).slice(0, 2000);
+    const found = { favourites: names(d.favourites), seen: names(d.seen), reflections };
+    if (!found.favourites.length && !found.seen.length && !reflections.length) throw new Error('empty');
+    return found;
+  }
+  document.getElementById('importBtn').addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    const f = file.files[0];
+    file.value = '';
+    pending = null;
+    add.classList.add('hidden');
+    if (!f) return;
+    try {
+      if (f.size > 2e6) throw new Error('size');
+      pending = check(await f.text());
+      info.textContent = 'This file holds ' + pending.favourites.length + ' favourites and ' + pending.reflections.length + ' notes. Nothing already saved will be replaced.';
+      add.classList.remove('hidden');
+    } catch (e) { info.textContent = 'That file is not an Almanac journal, or it is damaged. Nothing was changed.'; }
+  });
+  add.addEventListener('click', () => {
+    if (!pending) return;
+    let stored = true;
+    pending.favourites.forEach(n => favourites.add(canon(n)));
+    pending.seen.forEach(n => markSeen(canon(n)));
+    pending.reflections.forEach(([n, v]) => {
+      const key = 'almanac-reflection:' + canon(n), mine = noteFor(canon(n)), text = v.trim();
+      const joined = !mine ? text : mine.includes(text) ? mine : mine + '\n\n' + text;
+      MEM[key] = joined;
+      stored = writeStore(key, joined) && stored;
+    });
+    stored = writeStore('almanac-favs', JSON.stringify([...favourites])) && stored;
+    pending = null;
+    add.classList.add('hidden');
+    info.textContent = stored ? 'Added to your journal.' : 'Added for this visit, but your browser would not store it.';
+    renderJournal();
+  });
+
   document.getElementById('exportBtn').addEventListener('click', () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ favourites: [...favourites], reflections: notes() }, null, 2)], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'almanac', version: 1, exported: new Date().toISOString(), favourites: [...favourites], seen: [...seen], reflections: notes() }, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
     link.download = 'almanac-journal.json';
@@ -475,6 +541,7 @@ function jf(u) {
   const c = new AbortController(), timer = setTimeout(() => c.abort(), 15000);
   return fetch(u, { signal: c.signal })
     .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(j => { if (j && j.error) throw new Error('api'); return j; })
     .finally(() => clearTimeout(timer));
 }
 
@@ -535,6 +602,16 @@ const statements = (c, p) => {
 };
 const values = (c, p) => statements(c, p).map(x => x.mainsnak.datavalue.value);
 const ids = (c, p, n) => values(c, p).filter(v => v && v.id).map(v => v.id).slice(0, n);
+/* "circa" qualifiers are kept, and conflicting values are all shown. */
+const circa = s => ((s.qualifiers && s.qualifiers.P1480) || []).some(q => q.datavalue && q.datavalue.value.id === 'Q5727902');
+function dateText(C, p) {
+  const all = statements(C, p).map(s => {
+    const t = fmt(s.mainsnak.datavalue.value);
+    return t && circa(s) && !t.startsWith('about') ? 'about ' + t : t;
+  }).filter(Boolean);
+  return [...new Set(all)].slice(0, 3).join(' or ');
+}
+const PERSON_KINDS = ['Q5', 'Q21070568', 'Q20643955'];
 const CONNECTIONS = [['P1066', 'Studied under'], ['P184', 'Doctoral adviser'], ['P737', 'Influenced by'], ['P802', 'Taught'], ['P185', 'Doctoral students'], ['P1327', 'Partners and collaborators']];
 const DATED = [['P69', 'Studied at', 'P580'], ['P39', 'Took office:', 'P580'], ['P108', 'Worked for', 'P580'], ['P166', 'Received', 'P585']];
 
@@ -566,8 +643,10 @@ function fast(title) {
   if (CACHE.has(title)) return CACHE.get(title);
   const T = encodeURIComponent(title);
   const wp = jf(WPQ + 'prop=extracts|pageprops|pageimages|description|redirects&rdlimit=max&rdnamespace=0&rdprop=title|fragment&exintro=1&explaintext=1&ppprop=wikibase_item|disambiguation&piprop=thumbnail|name&pithumbsize=500&titles=' + T);
-  const entry = { wp, wd: wikidata('sites=enwiki&normalize=1&titles=' + T).catch(() => null), full: null };
+  const entry = { wp, wd: wikidata('sites=enwiki&normalize=1&titles=' + T), full: null };
+  /* A failed request is forgotten, so trying again really asks again. */
   wp.catch(() => CACHE.delete(title));
+  entry.wd.catch(() => CACHE.delete(title));
   CACHE.set(title, entry);
   if (CACHE.size > 40) CACHE.delete(CACHE.keys().next().value);
   return entry;
@@ -577,9 +656,18 @@ const fullText = (c, title) => c.full || (c.full = jf(WPQ + 'prop=extracts&expla
   .catch(e => { c.full = null; throw e; }));
 
 /* ---------- the dialog ---------- */
+/* Saves the open note if it has changed. Set while a profile is open. */
+let flushDraft = null;
+addEventListener('pagehide', () => { if (flushDraft) flushDraft(); });
+
 function openModal(name, category) {
+  if (flushDraft) flushDraft();
   const tok = ++modalToken, title = WIKI_OVERRIDE[name] || name, id = 'reflection-' + tok;
-  if (modalBackdrop.classList.contains('hidden')) lastFocus = document.activeElement;
+  if (modalBackdrop.classList.contains('hidden')) {
+    lastFocus = document.activeElement;
+    /* One history entry, so the Back button closes the profile instead of leaving the site. */
+    if (!(history.state && history.state.almanac)) history.pushState({ almanac: true }, '');
+  }
   modalBackdrop.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   document.querySelector('.site-shell').inert = true;
@@ -590,17 +678,21 @@ function openModal(name, category) {
     + '<div class="profile-head"><div class="profile-monogram" id="profilePortraitFallback" style="background:' + colorFor(name) + '">' + esc(initials(name)) + '</div>'
     + '<div><div class="profile-eyebrow">Almanac profile</div><h2 class="modal-name" id="profileTitle">' + esc(name) + '</h2><p class="modal-desc" id="modalDesc">' + esc(category) + '</p><div class="profile-dates" id="dates"></div>'
     + '<button type="button" class="fav-btn" id="favBtn" aria-pressed="' + isFavourite(canon(name)) + '">' + doodle('heart') + '<span>Favourite</span></button></div></div>'
-    + '<p class="editorial-note">Text below is excerpted from Wikipedia. Almanac chooses the headings and does not verify the content.</p>'
+    + '<p class="editorial-note" id="editorialNote">Text below is excerpted from Wikipedia. Almanac chooses the headings and does not verify the content.</p>'
     + '<div class="profile-grid">' + panel('pOrigin', 'Birth and origin', 'full', sk) + panel('pSum', 'Introduction', 'wide', sk) + panel('pGlance', 'Life at a glance', '', sk)
     + panel('pTime', 'Life timeline', 'full hidden') + TOPICS.map(t => panel(t[0], t[1], 'full hidden')).join('')
     + panel('pWorks', 'Notable works', 'full hidden') + panel('pStory', 'More of the story', 'full hidden') + panel('pLinks', 'Documented connections', 'full hidden')
     + panel('pRelated', 'More from this field', 'full hidden') + panel('pRead', 'Further reading and sources', 'full hidden')
-    + '<section class="profile-panel full"><h3 class="panel-label">Your reflection</h3><div class="reflection-box"><label for="' + id + '">What do you think about ' + esc(name) + ' or their ideas?</label><textarea id="' + id + '" maxlength="4000" placeholder="Write a note, a question, or what you agree or disagree with"></textarea><div class="reflection-actions"><small>Saved only in this browser on this device.</small><button type="button" id="saveReflection">Save reflection</button></div><div class="reflection-saved" id="reflectionSaved" aria-live="polite"></div></div></section></div>';
+    + '<section class="profile-panel full"><h3 class="panel-label">Your reflection</h3><div class="reflection-box"><label for="' + id + '">What do you think about ' + esc(name) + ' or their ideas?</label><textarea id="' + id + '" maxlength="4000" placeholder="Write a note, a question, or what you agree or disagree with"></textarea><div class="reflection-actions"><small>Saved in this browser only, also when you close.</small><button type="button" id="saveReflection">Save reflection</button></div><div class="reflection-saved" id="reflectionSaved" aria-live="polite"></div></div></section></div>';
   const ta = $(id);
   ta.value = noteFor(canon(name));
-  $('modalCloseBtn').addEventListener('click', closeModal);
+  $('modalCloseBtn').addEventListener('click', () => closeModal());
   $('modalCloseBtn').focus();
-  $('favBtn').addEventListener('click', e => e.currentTarget.setAttribute('aria-pressed', toggleFavourite(canon(name))));
+  $('favBtn').addEventListener('click', e => {
+    e.currentTarget.setAttribute('aria-pressed', toggleFavourite(canon(name)));
+    if (!writeStore('almanac-probe', '1')) $('reflectionSaved').textContent = 'Your browser would not store this. It is kept until you close the page.';
+    else writeStore('almanac-probe', null);
+  });
   $('saveReflection').addEventListener('click', () => {
     const v = ta.value.trim(), rk = 'almanac-reflection:' + canon(name);
     MEM[rk] = v;
@@ -608,6 +700,12 @@ function openModal(name, category) {
     $('reflectionSaved').textContent = !v ? 'Note cleared.' : ok ? 'Saved on this device.' : 'Your browser would not store this. It is kept until you close the page.';
     renderJournal();
   });
+  flushDraft = () => {
+    const v = ta.value.trim(), who = canon(name);
+    if (!v || v === noteFor(who).trim()) return;
+    MEM['almanac-reflection:' + who] = v;
+    writeStore('almanac-reflection:' + who, v);
+  };
   showRelated(name, category);
   load(name, title, category, tok).catch(e => {
     if (tok !== modalToken) return;
@@ -618,6 +716,16 @@ function openModal(name, category) {
     const ambiguous = e.message === 'ambiguous';
     put('pSum', '<p class="panel-copy">' + (ambiguous ? 'This name matches several people. Search with a fuller name.' : 'This profile could not be loaded. Check your connection and try again.') + '</p>' + (ambiguous ? '' : '<button class="retry-btn" id="retryBtn" type="button">Try again</button>'));
     ['pOrigin', 'pGlance'].forEach(hide);
+    if (ambiguous) {
+      put('pSum', '<p class="panel-copy">This title matches several people or things.</p><button class="retry-btn" id="findThis" type="button">Search for this name</button>');
+      $('findThis').addEventListener('click', () => {
+        closeModal();
+        setCategory('All');
+        searchInput.value = name;
+        search(0);
+        document.getElementById('explore').scrollIntoView();
+      });
+    }
     const b = $('retryBtn');
     if (b) b.addEventListener('click', () => openModal(name, category));
   });
@@ -678,11 +786,22 @@ async function load(name, title, category, tok) {
   if (p.description) $('modalDesc').textContent = p.description;
   put('pSum', para(cut(lead, 900)));
 
-  let d = await c.wd;
+  let d = null, factsFailed = false;
   const qid = p.pageprops && p.pageprops.wikibase_item;
-  if (!d && qid) { try { d = await wikidata('ids=' + encodeURIComponent(qid)); } catch (e) { /* facts stay hidden */ } }
+  try { d = await c.wd; } catch (e) { factsFailed = true; }
+  if (!d && qid) {
+    try { d = await wikidata('ids=' + encodeURIComponent(qid)); factsFailed = false; } catch (e) { factsFailed = true; }
+  }
   if (!live()) return;
-  const works = d ? showFacts(d, category) : (hide('pOrigin'), hide('pGlance'), []);
+  let works = [];
+  if (d) works = showFacts(d, category);
+  else {
+    hide('pGlance');
+    if (factsFailed) {
+      put('pOrigin', '<p class="panel-copy">Dates and places could not be loaded from Wikidata.</p><button class="retry-btn" id="factsRetry" type="button">Try again</button>');
+      $('factsRetry').addEventListener('click', () => openModal(name, category));
+    } else hide('pOrigin');
+  }
   showReading(p, d);
 
   const S = sections(await full || '');
@@ -707,7 +826,10 @@ async function load(name, title, category, tok) {
 /* Fills every panel that comes from Wikidata. Returns the named works, if any. */
 function showFacts(d, category) {
   const { C, L, T } = d, label = a => [...new Set(a.map(i => L[i]).filter(Boolean))];
-  const born = fmt(values(C, 'P569')[0]), died = fmt(values(C, 'P570')[0]);
+  const born = dateText(C, 'P569'), died = dateText(C, 'P570');
+  const kinds = ids(C, 'P31', 8);
+  if (kinds.length && !kinds.some(k => PERSON_KINDS.includes(k))) $('editorialNote').textContent += ' Wikidata does not record this article as a single person, so check that it is the one you meant.';
+  if ((born + died).includes(' or ')) $('editorialNote').textContent += ' Wikidata records more than one date here.';
   const birthplace = label(ids(C, 'P19', 1))[0];
   $('dates').innerHTML = (born ? '<span class="date-chip">Born ' + esc(born) + '</span>' : '') + (died ? '<span class="date-chip">Died ' + esc(died) + '</span>' : '');
   const row = (k, v) => v ? '<li><strong>' + k + '</strong>' + esc(v) + '</li>' : '';
@@ -721,16 +843,21 @@ function showFacts(d, category) {
   if (glance) put('pGlance', '<ul class="fact-list">' + glance + '</ul>'); else hide('pGlance');
 
   const events = [];
-  const add = (v, text) => { const y = year(v); if (y !== null && text) events.push({ y, when: fmt(v), text }); };
-  add(values(C, 'P569')[0], 'Born' + (birthplace ? ' in ' + birthplace : ''));
+  const event = (v, text) => { const y = year(v); return y !== null && text ? { y, when: fmt(v), text } : null; };
   DATED.forEach(([prop, verb, qualifier]) => statements(C, prop).forEach(s => {
     const q = s.qualifiers && s.qualifiers[qualifier] && s.qualifiers[qualifier][0].datavalue;
     const what = s.mainsnak.datavalue.value.id && L[s.mainsnak.datavalue.value.id];
-    if (q && what) add(q.value, verb + ' ' + what);
+    const item = q && what && event(q.value, verb + ' ' + what);
+    if (item) events.push(item);
   }));
-  add(values(C, 'P570')[0], 'Died');
   events.sort((a, b) => a.y - b.y);
-  if (events.length > 2) put('pTime', '<p class="panel-note">Only events that Wikidata records with a date.</p><ol class="timeline">' + events.slice(0, 18).map(e => '<li><time>' + esc(e.when) + '</time><span>' + esc(e.text) + '</span></li>').join('') + '</ol>');
+  /* A long record is shortened in the middle, never at birth or death. */
+  const more = Math.max(0, events.length - 16);
+  const ends = [event(values(C, 'P569')[0], 'Born' + (birthplace ? ' in ' + birthplace : '')), event(values(C, 'P570')[0], 'Died')];
+  if (ends[0]) ends[0].when = born;
+  if (ends[1]) ends[1].when = died;
+  const line = [ends[0]].concat(events.slice(0, 16), ends[1]).filter(Boolean).sort((a, b) => a.y - b.y);
+  if (line.length > 2) put('pTime', '<p class="panel-note">Only events that Wikidata records with a date.' + (more ? ' ' + more + ' more are in the record.' : '') + '</p><ol class="timeline">' + line.map(x => '<li><time>' + esc(x.when) + '</time><span>' + esc(x.text) + '</span></li>').join('') + '</ol>');
 
   const links = CONNECTIONS.map(([prop, heading]) => {
     const people = ids(C, prop, 6).filter(i => L[i]);
@@ -758,15 +885,25 @@ function showReading(p, d) {
   put('pRead', '<ul class="reading">' + out + '</ul>');
 }
 
-function closeModal() {
+let skipPop = false;
+function closeModal(fromHistory) {
+  if (flushDraft) flushDraft();
+  flushDraft = null;
   modalToken++;
   modalBackdrop.classList.add('hidden');
   modalBody.innerHTML = '';
   document.body.style.overflow = '';
   document.querySelector('.site-shell').inert = false;
   renderJournal();
-  if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+  if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+  else document.getElementById('top').focus({ preventScroll: true });
+  if (!fromHistory && history.state && history.state.almanac) { skipPop = true; history.back(); }
 }
+if (history.state && history.state.almanac) history.replaceState(null, '');
+addEventListener('popstate', () => {
+  if (skipPop) { skipPop = false; return; }
+  if (!modalBackdrop.classList.contains('hidden')) closeModal(true);
+});
 
 /* Keep Tab inside the dialog, including in browsers without the inert attribute. */
 modalBackdrop.addEventListener('keydown', e => {
@@ -785,13 +922,14 @@ const SPARQL = 'https://query.wikidata.org/sparql?format=json&query=';
 const ERAS = [['Before 500', -Infinity, 500], ['500 to 1499', 500, 1500], ['1500 to 1799', 1500, 1800], ['1800s', 1800, 1900], ['1900 to 1949', 1900, 1950], ['1950 onwards', 1950, Infinity]];
 
 (function () {
-  const KEY = 'almanac-facts-v2', box = document.getElementById('exploreBody'), status = document.getElementById('historyStatus');
+  const KEY = 'almanac-facts-v3', box = document.getElementById('exploreBody'), status = document.getElementById('historyStatus');
   const start = document.getElementById('historyBtn'), tabs = document.getElementById('historyTabs');
   let facts = null, fetchedAt = 0, view = 'era', choice = null, shown = 0, busy = false;
 
   try {
     const saved = JSON.parse(readStore(KEY) || 'null');
-    if (saved && Date.now() - saved.at < 30 * 864e5 && saved.count === PEOPLE.length) { facts = saved.data; fetchedAt = saved.at; }
+    const valid = v => Array.isArray(v) && (v[0] === null || Number.isFinite(v[0])) && typeof v[1] === 'string' && typeof v[2] === 'string';
+    if (saved && Date.now() - saved.at < 30 * 864e5 && saved.count === PEOPLE.length && Object.values(saved.data).every(valid)) { facts = saved.data; fetchedAt = saved.at; }
   } catch (e) { facts = null; }
   const missing = () => PEOPLE.filter(p => !facts || !facts[p[0]]);
 
@@ -806,7 +944,8 @@ const ERAS = [['Before 500', -Infinity, 500], ['500 to 1499', 500, 1500], ['1500
   function merge(into, row) {
     const m = row.born && /^(-?\d+)-/.exec(row.born.value);
     const place = row.place ? row.place.value : '', country = row.country ? row.country.value : '';
-    if (into[0] === null && m) into[0] = +m[1];
+    /* The query service counts a year zero: its 0 is 1 BCE, its -1 is 2 BCE. */
+    if (into[0] === null && m) into[0] = +m[1] > 0 ? +m[1] : +m[1] - 1;
     if ((country && !into[2]) || (place && !into[1])) { into[1] = place; into[2] = country; }
   }
 
@@ -849,28 +988,32 @@ const ERAS = [['Before 500', -Infinity, 500], ['500 to 1499', 500, 1500], ['1500
   }
 
   function groups() {
-    const list = [];
+    const list = [], known = PEOPLE.filter(p => facts[p[0]]);
     if (view === 'era') {
       ERAS.forEach(([label, from, to]) => {
-        const people = PEOPLE.filter(p => facts[p[0]] && facts[p[0]][0] !== null && facts[p[0]][0] >= from && facts[p[0]][0] < to)
+        const people = known.filter(p => facts[p[0]][0] !== null && facts[p[0]][0] >= from && facts[p[0]][0] < to)
           .sort((a, b) => facts[a[0]][0] - facts[b[0]][0]);
         if (people.length) list.push({ label, people });
       });
     } else {
       const by = new Map();
-      PEOPLE.forEach(p => {
-        const c = facts[p[0]] && facts[p[0]][2];
+      known.forEach(p => {
+        const c = facts[p[0]][2];
         if (!c) return;
         if (!by.has(c)) by.set(c, []);
         by.get(c).push(p);
       });
       [...by].sort((a, b) => b[1].length - a[1].length).forEach(([label, people]) => list.push({ label, people: people.sort((a, b) => a[0].localeCompare(b[0])) }));
     }
+    /* Gaps are shown as their own group rather than left out. */
+    const unknown = known.filter(p => view === 'era' ? facts[p[0]][0] === null : !facts[p[0]][2]);
+    if (unknown.length) list.push({ label: view === 'era' ? 'Year not recorded' : 'Country not recorded', people: unknown, gap: true });
     return list;
   }
   const detail = p => {
     const [y, place] = facts[p[0]];
-    return view === 'era' ? 'Born ' + (y < 0 ? -y + ' BCE' : y) : place;
+    if (view === 'place') return place || 'No birthplace in Wikidata';
+    return y === null ? 'No birth year in Wikidata' : 'Born ' + (y < 0 ? -y + ' BCE' : y);
   };
   function people(group, from) {
     return group.people.slice(from, from + 24).map(p => '<li>' + personChip(p[0], p[0], p[1]) + '<small>' + esc(detail(p)) + '</small></li>').join('');
@@ -882,7 +1025,7 @@ const ERAS = [['Before 500', -Infinity, 500], ['500 to 1499', 500, 1500], ['1500
     if (!group) { box.innerHTML = '<p class="muted">No dates or places came back. Try loading again.</p>'; return; }
     choice = group.label;
     shown = Math.min(24, group.people.length);
-    const placed = list.reduce((n, g) => n + g.people.length, 0);
+    const placed = list.reduce((n, g) => n + (g.gap ? 0 : g.people.length), 0);
     box.innerHTML = '<p class="panel-note">' + placed + ' of ' + PEOPLE.length + ' names placed, from Wikidata. '
       + (view === 'era' ? 'The period boundaries are Almanac’s own.' : 'Countries are those Wikidata links to the birthplace, often the present-day state rather than the one that existed then.') + '</p>'
       + '<div class="bars" role="group" aria-label="' + (view === 'era' ? 'Periods' : 'Countries') + '">'
@@ -950,9 +1093,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalBack
 function wireCards(root) {
   const card = e => e.target.closest && e.target.closest('.card');
   root.addEventListener('click', e => { const c = card(e); if (c) openPerson(c.dataset.name, c.dataset.cat, c, e.detail === 0); });
-  const warm = e => { const c = card(e); if (c && !c.__w) { c.__w = 1; const n = c.dataset.name; fast(WIKI_OVERRIDE[n] || n); } };
+  /* Fetch early only when a pointer or focus rests on a card, not while scrolling past. */
+  let timer = 0;
+  const warm = e => {
+    if (e.pointerType === 'touch') return;
+    const c = card(e);
+    clearTimeout(timer);
+    if (c && !c.__w) timer = setTimeout(() => { c.__w = 1; const n = c.dataset.name; fast(WIKI_OVERRIDE[n] || n); }, 160);
+  };
   root.addEventListener('pointerover', warm);
-  root.addEventListener('touchstart', warm, { passive: true });
+  root.addEventListener('pointerleave', () => clearTimeout(timer));
   root.addEventListener('focusin', warm);
 }
 
@@ -1052,6 +1202,8 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
   }
   function tick(now) {
     frame = 0;
+    /* 30 frames a second is enough for a slow turn and halves the work on phones. */
+    if (last && now - last < 32) { run(); return; }
     if (!hot) turn += Math.min(now - (last || now), 50) * 0.000035;
     last = now;
     draw(now);
@@ -1144,4 +1296,5 @@ wireCards(arc);
 renderArc();
 renderCurated();
 renderJournal();
+document.getElementById('aboutCounts').textContent = PEOPLE.length + ' names. ' + CATEGORIES.slice(1).map(c => c + ' ' + PEOPLE.filter(p => p[1] === c).length).join(', ') + '.';
 }

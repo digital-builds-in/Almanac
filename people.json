@@ -1,5 +1,5 @@
 {
-"aliases": {"Mahatma Gandhi":["Mohandas Karamchand Gandhi","Bapu"],"Rabindranath Tagore":["Thakur","Gurudev"],"M. Visvesvaraya":["Visvesvaraya","Sir MV"],"Periyar":["E. V. Ramasamy"],"Ram Mohan Roy":["Raja Rammohun Roy"],"Al-Khwarizmi":["Khwarazmi"],"Bhāskara II":["Bhaskaracharya"],"Fibonacci":["Leonardo of Pisa"],"Laozi":["Lao Tzu"],"Carl Benz":["Karl Benz"],"Augustine of Hippo":["Saint Augustine"],"Mother Teresa":["Saint Teresa of Calcutta"],"Sofya Kovalevskaya":["Sonya Kovalevsky"],"Aryabhata":["Aryabhatta"],"B. R. Ambedkar":["Bhimrao Ambedkar","Babasaheb"]},
+"aliases": {"Mahatma Gandhi":["Mohandas Karamchand Gandhi","Bapu"],"Rabindranath Tagore":["Thakur","Gurudev"],"M. Visvesvaraya":["Visvesvaraya","Sir MV"],"Periyar":["E. V. Ramasamy"],"Ram Mohan Roy":["Raja Rammohun Roy"],"Al-Khwarizmi":["Khwarazmi"],"Bhāskara II":["Bhaskaracharya"],"Fibonacci":["Leonardo of Pisa"],"Laozi":["Lao Tzu"],"Carl Benz":["Karl Benz"],"Augustine of Hippo":["Saint Augustine"],"Mother Teresa":["Saint Teresa of Calcutta"],"Sofya Kovalevskaya":["Sonya Kovalevsky"],"Aryabhata":["Aryabhatta"],"B. R. Ambedkar":["Bhimrao Ambedkar","Babasaheb"],"Ibn al-Haytham":["Alhazen"],"Al-Biruni":["Abu Rayhan al Biruni"],"Xuanzang":["Hiuen Tsang"],"Sejong the Great":["King Sejong"]},
 "people": [
 ["Elon Musk","Business"],
 ["Jeff Bezos","Business"],
@@ -860,6 +860,21 @@
 ["Jyotirao Phule","Activism & Humanitarians"],
 ["Ishwar Chandra Vidyasagar","Activism & Humanitarians"],
 ["Periyar","Activism & Humanitarians"],
-["William Wilberforce","Activism & Humanitarians"]
+["William Wilberforce","Activism & Humanitarians"],
+["Ibn al-Haytham","Science"],
+["Al-Biruni","Science"],
+["Zhang Heng","Science"],
+["Ibn Khaldun","History & Culture"],
+["Cheikh Anta Diop","History & Culture"],
+["Xuanzang","Philosophy & Religion"],
+["Murasaki Shikibu","Literature"],
+["Gabriela Mistral","Literature"],
+["Machado de Assis","Literature"],
+["Miriam Makeba","Music"],
+["Violeta Parra","Music"],
+["Mansa Musa","Leaders & Politics"],
+["Sejong the Great","Leaders & Politics"],
+["Yaa Asantewaa","Leaders & Politics"],
+["Kate Sheppard","Activism & Humanitarians"]
 ]
 }
