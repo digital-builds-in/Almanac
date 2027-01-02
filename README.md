@@ -17,8 +17,6 @@ A searchable collection of notable people and their stories.
 - Light and dark themes
 - Hand-drawn doodles; motion is off when the device asks for reduced motion
 - Layout and sizes based on the golden ratio and the Fibonacci sequence
-- Profile panels for each person
-- Profiles compiled from Wikipedia and Wikidata
 
 ## Data and limitations
 
@@ -32,30 +30,20 @@ A searchable collection of notable people and their stories.
 python3 -m http.server 8080
 ```
 
-Then open <http://localhost:8080>, or open `index.html` directly.
+Then open <http://localhost:8080>. Opening `index.html` straight from disk will not load the names, because browsers block a page on disk from reading `people.json`.
 
 ## Editing
 
-`index.html` is generated. Edit the files in `src/` and rebuild:
-
-```bash
-python3 build.py
-```
+There is no build step. Edit a file and reload.
 
 | File | Contents |
 | --- | --- |
-| `src/template.html` | Page structure |
-| `src/styles.css` | Styles |
-| `src/app.js` | Search, cards, portraits, ring chart, daily pick |
-| `src/doodles.js` | Hand-drawn doodles |
-| `src/theme.js` | Picks the theme before the page paints |
-| `src/profile.js` | Profile dialog |
-| `src/search.js` | Name matching |
-| `src/explore.js` | History and birthplaces |
-| `src/journal.js` | Favourites and notes |
-| `src/aliases.json` | Other names and spellings |
-| `src/people.json` | The curated names |
-| `build.py` | Joins them into `index.html` |
+| `index.html` | Page structure and security policy |
+| `styles.css` | Styles |
+| `app.js` | Everything the page does |
+| `people.json` | The curated names, their fields and other spellings |
+
+The small theme script inside `index.html` is allowed by its hash. If you change it, update that `sha256-` value too.
 
 ## Licence
 

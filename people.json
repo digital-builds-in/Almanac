@@ -1,4 +1,6 @@
-[
+{
+"aliases": {"Mahatma Gandhi":["Mohandas Karamchand Gandhi","Bapu"],"Rabindranath Tagore":["Thakur","Gurudev"],"M. Visvesvaraya":["Visvesvaraya","Sir MV"],"Periyar":["E. V. Ramasamy"],"Ram Mohan Roy":["Raja Rammohun Roy"],"Al-Khwarizmi":["Khwarazmi"],"Bhāskara II":["Bhaskaracharya"],"Fibonacci":["Leonardo of Pisa"],"Laozi":["Lao Tzu"],"Carl Benz":["Karl Benz"],"Augustine of Hippo":["Saint Augustine"],"Mother Teresa":["Saint Teresa of Calcutta"],"Sofya Kovalevskaya":["Sonya Kovalevsky"],"Aryabhata":["Aryabhatta"],"B. R. Ambedkar":["Bhimrao Ambedkar","Babasaheb"]},
+"people": [
 ["Elon Musk","Business"],
 ["Jeff Bezos","Business"],
 ["Bernard Arnault","Business"],
@@ -860,3 +862,4 @@
 ["Periyar","Activism & Humanitarians"],
 ["William Wilberforce","Activism & Humanitarians"]
 ]
+}
