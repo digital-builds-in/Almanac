@@ -6,6 +6,16 @@ A searchable collection of notable people and their stories.
 
 ![Almanac home screen](screenshot.png)
 
+| Dark theme | Collection |
+| --- | --- |
+| ![Home screen in the dark theme](screenshots/dark.png) | ![Search and field filters](screenshots/collection.png) |
+
+| About and sources | Phone |
+| --- | --- |
+| ![About section](screenshots/about.png) | <img src="screenshots/phone.png" alt="Home screen on a phone" width="260"> |
+
+The screenshots were taken without access to Wikimedia, so cards show initials where the live site loads portraits.
+
 ## What's inside
 
 - Search that forgives accents, other spellings and small typos, and shows only people from Wikipedia
